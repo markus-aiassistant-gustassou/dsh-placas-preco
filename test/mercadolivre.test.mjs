@@ -5,9 +5,14 @@ import {
   createMlAuth,
   exchangeCode,
   parseSearchResults,
+  REDIRECT_URI,
   refreshAccessToken,
   searchBoard,
 } from '../lib/adapters/mercadolivre.js';
+
+test('endereço de retorno do Mercado Livre usa https', () => {
+  assert.match(REDIRECT_URI, /^https:\/\//);
+});
 
 const PRIME = {
   id: 'asus-prime-b760m-a-d4',

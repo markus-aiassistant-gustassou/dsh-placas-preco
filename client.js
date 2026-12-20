@@ -90,7 +90,7 @@ window.__ModuleLoader__.load({
       mlExchange: 'Exchange code for token',
       mlConnected: 'Mercado Livre connected',
       mlNotConnected: 'Mercado Livre not connected yet',
-      mlHowCode: 'After authorizing, the browser fails to open the redirect address: that is normal. Copy the code= value from the address bar and paste it above. The code works for a few minutes and only once.',
+      mlHowCode: 'After authorizing, the repository page opens with the code in the address bar. Copy the code= value and paste it above. The code works for a few minutes and only once.',
       mlSecretsNote: 'ID and secret stay in the DSH credential vault. They never come back to this screen.',
       mlSavedApp: 'App credentials saved.',
     };
@@ -153,7 +153,7 @@ window.__ModuleLoader__.load({
       mlExchange: 'Trocar código por token',
       mlConnected: 'Mercado Livre conectado',
       mlNotConnected: 'Mercado Livre ainda não conectado',
-      mlHowCode: 'Depois de autorizar, o navegador tenta abrir o endereço de retorno e falha: é normal. Copie o valor de code= que aparece no endereço e cole no campo acima. O código vale por poucos minutos e uma vez só.',
+      mlHowCode: 'Depois de autorizar, a página do repositório abre com o código na barra de endereços. Copie o valor de code= e cole no campo acima. O código vale por poucos minutos e uma vez só.',
       mlSecretsNote: 'Código e segredo ficam no cofre de credenciais do DSH. Eles nunca voltam para esta tela.',
       mlSavedApp: 'Credenciais do aplicativo salvas.',
     };
@@ -216,7 +216,7 @@ window.__ModuleLoader__.load({
       mlExchange: 'Cambiar código por token',
       mlConnected: 'Mercado Libre conectado',
       mlNotConnected: 'Mercado Libre aún no conectado',
-      mlHowCode: 'Después de autorizar, el navegador intentará abrir la dirección de retorno y fallará: es normal. Copia el valor de code= de la barra de direcciones y pégalo arriba. El código vale por pocos minutos y una sola vez.',
+      mlHowCode: 'Después de autorizar, la página del repositorio se abre con el código en la barra de direcciones. Copia el valor de code= y pégalo arriba. El código vale por pocos minutos y una sola vez.',
       mlSecretsNote: 'Código y secreto quedan en la bóveda de credenciales de DSH. Nunca vuelven a esta pantalla.',
       mlSavedApp: 'Credenciales de la aplicación guardadas.',
     };
@@ -279,7 +279,7 @@ window.__ModuleLoader__.load({
       mlExchange: '用授权码换取令牌',
       mlConnected: 'Mercado Livre 已连接',
       mlNotConnected: 'Mercado Livre 尚未连接',
-      mlHowCode: '授权后浏览器会尝试打开回跳地址并失败：这是正常的。复制地址栏中的 code= 值并粘贴到上方。授权码仅在几分钟内有效且只能用一次。',
+      mlHowCode: '授权后，仓库页面打开，授权码会出现在地址栏中。复制 code= 的值并粘贴到上方。授权码仅在几分钟内有效且只能用一次。',
       mlSecretsNote: 'ID 和密钥保存在 DSH 凭据库中，永不返回此界面。',
       mlSavedApp: '应用凭据已保存。',
     };
@@ -752,7 +752,7 @@ window.__ModuleLoader__.load({
       }, [mlCode]);
 
       const mlAuthUrl = mlClientId.trim() !== ''
-        ? `https://auth.mercadolivre.com.br/oauth?response_type=code&client_id=${encodeURIComponent(mlClientId.trim())}&redirect_uri=${encodeURIComponent('http://127.0.0.1:9999/callback')}`
+        ? `https://auth.mercadolivre.com.br/oauth?response_type=code&client_id=${encodeURIComponent(mlClientId.trim())}&redirect_uri=${encodeURIComponent('https://github.com/markus-aiassistant-gustassou/dsh-placas-preco')}`
         : null;
 
       const save = useCallback(async () => {
@@ -822,7 +822,7 @@ window.__ModuleLoader__.load({
               h('p', { role: 'status', style: { margin: '0 0 8px', fontSize: 13, fontWeight: 600 } },
                 mlStatus?.connected ? `${t('mlConnected')}${mlStatus.userId ? `: ${mlStatus.userId}` : ''}` : t('mlNotConnected')),
               h('div', { style: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)', marginBottom: 4 } }, t('mlRedirectLabel')),
-              h('code', { style: { display: 'block', fontSize: 12, marginBottom: 12, wordBreak: 'break-all' } }, 'http://127.0.0.1:9999/callback'),
+              h('code', { style: { display: 'block', fontSize: 12, marginBottom: 12, wordBreak: 'break-all' } }, 'https://github.com/markus-aiassistant-gustassou/dsh-placas-preco'),
               Field(t('mlClientId'), null, h(Input, { value: mlClientId, onChange: (event) => setMlClientId(inputValue(event)) })),
               Field(t('mlClientSecret'), t('mlSecretsNote'), h(Input, { type: 'password', value: mlClientSecret, onChange: (event) => setMlClientSecret(inputValue(event)) })),
               h('div', { style: { display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 14 } },
