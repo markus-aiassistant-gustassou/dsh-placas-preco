@@ -19,9 +19,9 @@
 | `openSettings.step` | 301-308 | none | Procura a raiz de configurações na página e rola até ela. |
 | `PanelIcon` | 316-324 | none | Desenha o ícone da placa mãe usado na barra lateral. |
 | `BoardCard` | 331-398 | `board, summary, actions` | Desenha o cartão de uma placa com preço, alvo e oferta. |
-| `Panel` | 400-613 | `props` | Página principal do painel de preços. |
-| `Field` | 615-621 | `label, hint, control` | Campo rotulado da página de configurações. |
-| `BundleSettings` | 623-726 | `props` | Formulário de configurações do pacote. |
+| `Panel` | 400-615 | `props` | Página principal do painel de preços. |
+| `Field` | 617-623 | `label, hint, control` | Campo rotulado da página de configurações. |
+| `BundleSettings` | 625-728 | `props` | Formulário de configurações do pacote. |
 
 ### `index.js`
 

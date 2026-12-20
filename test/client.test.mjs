@@ -26,6 +26,12 @@ test('cliente declara inject de slots e locale', () => {
   assert.match(code, /inject:\s*\[\s*'slots',\s*'locale'\s*\]/);
 });
 
+test('raiz do painel rola por dentro quando o conteúdo passa da altura', () => {
+  const code = readFileSync(clientPath, 'utf8');
+  assert.match(code, /overflowY:\s*'auto'/);
+  assert.match(code, /height:\s*'100%'/);
+});
+
 test('cliente tem sintaxe válida para o ModuleLoader', () => {
   const code = readFileSync(clientPath, 'utf8');
   assert.doesNotThrow(() => new Script(code));

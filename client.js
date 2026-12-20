@@ -606,7 +606,9 @@ window.__ModuleLoader__.load({
           padding: 16,
           color: 'var(--dsw-alias-label-primary)',
           background: 'var(--dsw-alias-bg-base)',
-          minHeight: '100%',
+          height: '100%',
+          maxHeight: '100%',
+          overflowY: 'auto',
           boxSizing: 'border-box',
         },
       }, children);
