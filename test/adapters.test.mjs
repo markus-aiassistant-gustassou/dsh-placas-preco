@@ -16,6 +16,18 @@ const PRIME = {
   includeAny: [['d4'], ['ddr4']],
   excludeTokens: ['ddr5'],
 };
+const TUF = {
+  id: 'asus-tuf-b760m-plus-d4',
+  matchSequence: ['b760m', 'plus'],
+  includeAny: [['d4'], ['ddr4']],
+  excludeTokens: ['ddr5'],
+};
+const AYW = {
+  id: 'ayw-teste',
+  matchSequence: ['b760m', 'ayw', 'wifi'],
+  includeAny: [['d4']],
+  excludeTokens: ['ddr5'],
+};
 
 test('cartão da Guerra Digital rende Pix e cartão', () => {
   const offers = parseListingHtml(fixture('guerra-busca.html'), PRIME, 'https://www.guerradigital.com.br/');
@@ -32,6 +44,16 @@ test('fatias da Pichau com modelo DDR5 não viram oferta da placa D4', () => {
 
 test('fatias da Terabyte com AYW e K não viram oferta da Prime', () => {
   const offers = parseListingHtml(fixture('terabyte-busca.html'), PRIME, 'https://www.terabyteshop.com.br/');
+  assert.deepEqual(offers, []);
+});
+
+test('anúncio indisponível da Terabyte não vira oferta da TUF', () => {
+  const offers = parseListingHtml(fixture('terabyte-tuf-indisponivel.html'), TUF, 'https://www.terabyteshop.com.br/');
+  assert.deepEqual(offers, []);
+});
+
+test('anúncio open box não vira oferta', () => {
+  const offers = parseListingHtml(fixture('terabyte-busca.html'), AYW, 'https://www.terabyteshop.com.br/');
   assert.deepEqual(offers, []);
 });
 

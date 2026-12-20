@@ -24,7 +24,7 @@
 | `htmlToText` | 39-45 | `html` | Remove scripts e estilos e transforma o HTML em texto corrido. |
 | `parseCardPrices` | 52-80 | `text` | Classifica os preços de um cartão em Pix e cartão. |
 | `truncateBeforeNextCard` | 87-92 | `text, from` | Corta o texto do cartão antes do título do cartão seguinte. |
-| `parseListingHtml` | 101-140 | `html, board, baseUrl` | Extrai ofertas de uma página de busca renderizada. |
+| `parseListingHtml` | 101-149 | `html, board, baseUrl` | Extrai ofertas de uma página de busca renderizada. |
 
 ### `mercadolivre.js`
 
