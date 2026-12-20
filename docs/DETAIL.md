@@ -19,7 +19,7 @@ O título do anúncio precisa casar com o modelo por tokens inteiros. Variante D
 
 ## Limitações essenciais
 
-* Mercado Livre está bloqueado nesta versão. A API oficial de busca exige credencial de aplicativo e a listagem exige conta. A entrada pela API oficial, com aplicativo de desenvolvedor, está prevista para a segunda versão e descarta anúncio com envio internacional.
+* Mercado Livre entra pela API oficial quando o usuário conecta um aplicativo de desenvolvedor na seção Mercado Livre das configurações do plugin. Sem essa conexão, a fonte aparece bloqueada. A busca descarta anúncio usado e com envio internacional. A senha da conta do Mercado Livre nunca é pedida.
 * Frete, cupom e parcelamento não entram na comparação. O painel mostra o preço no Pix quando a página deixa claro e o preço no cartão quando publicado.
 * O plugin não faz login em loja nenhuma, não resolve tela de verificação e não guarda senha.
 * O caminho pelo navegador depende de um Chromium instalado no ambiente onde o DSH roda. Sem ele, as lojas desse caminho aparecem bloqueadas com o motivo no log.

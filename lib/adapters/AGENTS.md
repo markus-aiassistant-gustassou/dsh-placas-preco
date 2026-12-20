@@ -30,5 +30,15 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `blockedStatus` | 21-23 | `collectedAt` | Devolve o estado bloqueado do Mercado Livre com o motivo da versão 2. |
+| `MlApiError.constructor` | 35-40 | `message, status` | Guarda mensagem e status devolvidos pela API. |
+| `notConnectedError` | 46-50 | none | Cria o erro marcado como Mercado Livre não conectado. |
+| `blockedStatus` | 56-58 | `collectedAt` | Devolve o estado bloqueado do Mercado Livre com o motivo da versão 2. |
+| `postToken` | 66-88 | `params, fetchImpl` | Chama o endpoint de token com o corpo em formato de formulário. |
+| `exchangeCode` | 94-106 | `options` | Troca o código de autorização por tokens. |
+| `refreshAccessToken` | 112-124 | `options` | Renova o token de acesso. |
+| `parseSearchResults` | 136-159 | `data, board` | Filtra os resultados da busca oficial para uma placa do catálogo. |
+| `searchBoard` | 165-181 | `options` | Busca uma placa na API oficial com o token do aplicativo. |
+| `createMlAuth` | 189-289 | `options = {}` | Guarda e renova as credenciais do aplicativo no cofre do DSH. |
+| `createMlAuth.readPayload` | 196-200 | none | Lê o registro do aplicativo no cofre, se houver. |
+| `createMlAuth.writePayload` | 202-204 | `payload` | Grava o registro do aplicativo no cofre por escrita serializada. |
 <!-- agents-index:end -->

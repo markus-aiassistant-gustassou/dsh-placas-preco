@@ -62,7 +62,7 @@ window.__ModuleLoader__.load({
       statusBlocked: 'Blocked',
       statusError: 'Error',
       statusEmpty: 'No offer',
-      blockedApiV2: 'Needs app credentials. Planned for version 2 via the official API.',
+      blockedApiV2: 'Connect your developer app in the settings gear to enable this store.',
       openSettings: 'Open plugin settings',
       settingsUnavailable: 'Plugin settings are unavailable right now.',
       settingsTitle: 'Motherboard prices settings',
@@ -77,6 +77,22 @@ window.__ModuleLoader__.load({
       saveSettings: 'Save settings',
       settingsSaved: 'Settings saved.',
       invalidTarget: 'Enter a value like 900,00 or clear the field.',
+      viaApi: 'via API',
+      mlTitle: 'Mercado Livre via official API',
+      mlIntro: 'Optional. Without this, Mercado Livre stays blocked. Never type your Mercado Livre password here.',
+      mlRedirectLabel: 'App redirect URL (paste exactly this in the developer portal)',
+      mlClientId: 'Application ID (Client ID)',
+      mlClientSecret: 'Application secret (Client Secret)',
+      mlSaveApp: 'Save app credentials',
+      mlAuthorize: 'Authorize on Mercado Livre',
+      mlCodeLabel: 'Authorization code',
+      mlCodePlaceholder: 'Paste the code from the address bar after authorizing',
+      mlExchange: 'Exchange code for token',
+      mlConnected: 'Mercado Livre connected',
+      mlNotConnected: 'Mercado Livre not connected yet',
+      mlHowCode: 'After authorizing, the browser fails to open the redirect address: that is normal. Copy the code= value from the address bar and paste it above. The code works for a few minutes and only once.',
+      mlSecretsNote: 'ID and secret stay in the DSH credential vault. They never come back to this screen.',
+      mlSavedApp: 'App credentials saved.',
     };
 
     const pt = {
@@ -109,7 +125,7 @@ window.__ModuleLoader__.load({
       statusBlocked: 'Bloqueada',
       statusError: 'Erro',
       statusEmpty: 'Sem oferta',
-      blockedApiV2: 'Exige credencial de aplicativo. Entra na versão 2 pela API oficial.',
+      blockedApiV2: 'Conecte seu aplicativo de desenvolvedor na engrenagem de configurações para liberar esta loja.',
       openSettings: 'Abrir configurações do plugin',
       settingsUnavailable: 'As configurações do plugin não estão disponíveis agora.',
       settingsTitle: 'Configurações de preços de placas',
@@ -124,6 +140,22 @@ window.__ModuleLoader__.load({
       saveSettings: 'Salvar configurações',
       settingsSaved: 'Configurações salvas.',
       invalidTarget: 'Digite um valor como 900,00 ou limpe o campo.',
+      viaApi: 'via API',
+      mlTitle: 'Mercado Livre pela API oficial',
+      mlIntro: 'Opcional. Sem isto, o Mercado Livre fica bloqueado. Nunca digite sua senha do Mercado Livre aqui.',
+      mlRedirectLabel: 'URL de retorno do aplicativo (cole exatamente isto no portal do desenvolvedor)',
+      mlClientId: 'Código do aplicativo (Client ID)',
+      mlClientSecret: 'Segredo do aplicativo (Client Secret)',
+      mlSaveApp: 'Salvar credenciais do aplicativo',
+      mlAuthorize: 'Autorizar no Mercado Livre',
+      mlCodeLabel: 'Código de autorização',
+      mlCodePlaceholder: 'Cole aqui o código que veio no endereço após autorizar',
+      mlExchange: 'Trocar código por token',
+      mlConnected: 'Mercado Livre conectado',
+      mlNotConnected: 'Mercado Livre ainda não conectado',
+      mlHowCode: 'Depois de autorizar, o navegador tenta abrir o endereço de retorno e falha: é normal. Copie o valor de code= que aparece no endereço e cole no campo acima. O código vale por poucos minutos e uma vez só.',
+      mlSecretsNote: 'Código e segredo ficam no cofre de credenciais do DSH. Eles nunca voltam para esta tela.',
+      mlSavedApp: 'Credenciais do aplicativo salvas.',
     };
 
     const es = {
@@ -156,7 +188,7 @@ window.__ModuleLoader__.load({
       statusBlocked: 'Bloqueada',
       statusError: 'Error',
       statusEmpty: 'Sin oferta',
-      blockedApiV2: 'Requiere credenciales de aplicación. Llegará en la versión 2 por la API oficial.',
+      blockedApiV2: 'Conecta tu aplicación de desarrollador en los ajustes para habilitar esta tienda.',
       openSettings: 'Abrir ajustes del complemento',
       settingsUnavailable: 'Los ajustes del complemento no están disponibles ahora.',
       settingsTitle: 'Ajustes de precios de placas',
@@ -171,6 +203,22 @@ window.__ModuleLoader__.load({
       saveSettings: 'Guardar ajustes',
       settingsSaved: 'Ajustes guardados.',
       invalidTarget: 'Escribe un valor como 900,00 o borra el campo.',
+      viaApi: 'vía API',
+      mlTitle: 'Mercado Libre por API oficial',
+      mlIntro: 'Opcional. Sin esto, Mercado Libre permanece bloqueada. Nunca escribas tu contraseña de Mercado Libre aquí.',
+      mlRedirectLabel: 'URL de retorno de la aplicación (pega exactamente esto en el portal de desarrolladores)',
+      mlClientId: 'Código de la aplicación (Client ID)',
+      mlClientSecret: 'Secreto de la aplicación (Client Secret)',
+      mlSaveApp: 'Guardar credenciales de la aplicación',
+      mlAuthorize: 'Autorizar en Mercado Libre',
+      mlCodeLabel: 'Código de autorización',
+      mlCodePlaceholder: 'Pega aquí el código de la barra de direcciones tras autorizar',
+      mlExchange: 'Cambiar código por token',
+      mlConnected: 'Mercado Libre conectado',
+      mlNotConnected: 'Mercado Libre aún no conectado',
+      mlHowCode: 'Después de autorizar, el navegador intentará abrir la dirección de retorno y fallará: es normal. Copia el valor de code= de la barra de direcciones y pégalo arriba. El código vale por pocos minutos y una sola vez.',
+      mlSecretsNote: 'Código y secreto quedan en la bóveda de credenciales de DSH. Nunca vuelven a esta pantalla.',
+      mlSavedApp: 'Credenciales de la aplicación guardadas.',
     };
 
     const zh = {
@@ -203,7 +251,7 @@ window.__ModuleLoader__.load({
       statusBlocked: '已屏蔽',
       statusError: '错误',
       statusEmpty: '无报价',
-      blockedApiV2: '需要应用凭据。将通过官方 API 在第 2 版加入。',
+      blockedApiV2: '在设置齿轮中连接开发者应用以启用此商店。',
       openSettings: '打开插件设置',
       settingsUnavailable: '插件设置目前不可用。',
       settingsTitle: '主板价格设置',
@@ -218,6 +266,22 @@ window.__ModuleLoader__.load({
       saveSettings: '保存设置',
       settingsSaved: '设置已保存。',
       invalidTarget: '请输入类似 900,00 的值，或清空该字段。',
+      viaApi: '经 API',
+      mlTitle: 'Mercado Livre 官方 API',
+      mlIntro: '可选。没有此项，Mercado Livre 将保持屏蔽。切勿在此输入你的 Mercado Livre 密码。',
+      mlRedirectLabel: '应用回跳 URL（在开发者门户中原样粘贴）',
+      mlClientId: '应用 ID (Client ID)',
+      mlClientSecret: '应用密钥 (Client Secret)',
+      mlSaveApp: '保存应用凭据',
+      mlAuthorize: '在 Mercado Livre 授权',
+      mlCodeLabel: '授权码',
+      mlCodePlaceholder: '在此粘贴授权后地址栏中的代码',
+      mlExchange: '用授权码换取令牌',
+      mlConnected: 'Mercado Livre 已连接',
+      mlNotConnected: 'Mercado Livre 尚未连接',
+      mlHowCode: '授权后浏览器会尝试打开回跳地址并失败：这是正常的。复制地址栏中的 code= 值并粘贴到上方。授权码仅在几分钟内有效且只能用一次。',
+      mlSecretsNote: 'ID 和密钥保存在 DSH 凭据库中，永不返回此界面。',
+      mlSavedApp: '应用凭据已保存。',
     };
 
     function t(key) {
@@ -583,7 +647,7 @@ window.__ModuleLoader__.load({
               ? `${store.nome}: ${t('statusBlocked')}. ${t('blockedApiV2')}`
               : `${store.nome}: ${
                   status?.status === 'ok'
-                    ? `${t('statusOk')} (${status.via === 'browser' ? t('viaBrowser') : t('viaDirect')})`
+                    ? `${t('statusOk')} (${status.via === 'api' ? t('viaApi') : status.via === 'browser' ? t('viaBrowser') : t('viaDirect')})`
                     : status?.status === 'blocked'
                       ? t('statusBlocked')
                       : status?.status === 'error'
@@ -628,6 +692,11 @@ window.__ModuleLoader__.load({
       const [checked, setChecked] = useState({});
       const [msg, setMsg] = useState('');
       const [error, setError] = useState('');
+      const [mlStatus, setMlStatus] = useState(null);
+      const [mlClientId, setMlClientId] = useState('');
+      const [mlClientSecret, setMlClientSecret] = useState('');
+      const [mlCode, setMlCode] = useState('');
+      const [mlMsg, setMlMsg] = useState('');
 
       const load = useCallback(async () => {
         try {
@@ -645,6 +714,11 @@ window.__ModuleLoader__.load({
             next[store.id] = active === null ? true : active.has(store.id);
           }
           setChecked(next);
+          try {
+            setMlStatus(await api('/mercadolivre/status'));
+          } catch {
+            setMlStatus(null);
+          }
           setError('');
         } catch (caught) {
           setError(caught?.message ?? t('loadError'));
@@ -654,6 +728,32 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         void load();
       }, [load]);
+
+      const saveMlApp = useCallback(async () => {
+        try {
+          await api('/mercadolivre/credentials', { method: 'POST', body: { clientId: mlClientId, clientSecret: mlClientSecret } });
+          setMlClientSecret('');
+          setMlMsg(t('mlSavedApp'));
+          setMlStatus(await api('/mercadolivre/status'));
+        } catch (caught) {
+          setError(caught?.message ?? t('loadError'));
+        }
+      }, [mlClientId, mlClientSecret]);
+
+      const exchangeMl = useCallback(async () => {
+        try {
+          await api('/mercadolivre/exchange', { method: 'POST', body: { code: mlCode } });
+          setMlCode('');
+          setMlStatus(await api('/mercadolivre/status'));
+          setMlMsg(t('mlConnected'));
+        } catch (caught) {
+          setError(caught?.message ?? t('loadError'));
+        }
+      }, [mlCode]);
+
+      const mlAuthUrl = mlClientId.trim() !== ''
+        ? `https://auth.mercadolivre.com.br/oauth?response_type=code&client_id=${encodeURIComponent(mlClientId.trim())}&redirect_uri=${encodeURIComponent('http://127.0.0.1:9999/callback')}`
+        : null;
 
       const save = useCallback(async () => {
         if (!form) return;
@@ -715,6 +815,23 @@ window.__ModuleLoader__.load({
                   onChange: () => setChecked((current) => ({ ...current, [store.id]: current[store.id] !== true })),
                 }),
               ),
+            ),
+            h('section', { key: 'mlsection', style: { marginTop: 8, marginBottom: 16 } },
+              h('h3', { style: { fontSize: 14, margin: '0 0 6px' } }, t('mlTitle')),
+              h('p', { style: { margin: '0 0 8px', fontSize: 13 } }, t('mlIntro')),
+              h('p', { role: 'status', style: { margin: '0 0 8px', fontSize: 13, fontWeight: 600 } },
+                mlStatus?.connected ? `${t('mlConnected')}${mlStatus.userId ? `: ${mlStatus.userId}` : ''}` : t('mlNotConnected')),
+              h('div', { style: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)', marginBottom: 4 } }, t('mlRedirectLabel')),
+              h('code', { style: { display: 'block', fontSize: 12, marginBottom: 12, wordBreak: 'break-all' } }, 'http://127.0.0.1:9999/callback'),
+              Field(t('mlClientId'), null, h(Input, { value: mlClientId, onChange: (event) => setMlClientId(inputValue(event)) })),
+              Field(t('mlClientSecret'), t('mlSecretsNote'), h(Input, { type: 'password', value: mlClientSecret, onChange: (event) => setMlClientSecret(inputValue(event)) })),
+              h('div', { style: { display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 14 } },
+                h(Button, { onClick: () => void saveMlApp() }, t('mlSaveApp')),
+                mlAuthUrl ? h('a', { href: mlAuthUrl, target: '_blank', rel: 'noreferrer', style: { fontSize: 13 } }, t('mlAuthorize')) : null,
+              ),
+              Field(t('mlCodeLabel'), t('mlHowCode'), h(Input, { value: mlCode, placeholder: t('mlCodePlaceholder'), onChange: (event) => setMlCode(inputValue(event)) })),
+              h(Button, { onClick: () => void exchangeMl() }, t('mlExchange')),
+              mlMsg ? h('span', { role: 'status', style: { marginLeft: 10, fontSize: 13 } }, mlMsg) : null,
             ),
             h(Button, { key: 'save', onClick: () => void save() }, t('saveSettings')),
             msg ? h('span', { key: 'msg', role: 'status', style: { marginLeft: 10, fontSize: 13 } }, msg) : null,

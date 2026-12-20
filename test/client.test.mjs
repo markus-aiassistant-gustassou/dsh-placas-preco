@@ -32,6 +32,13 @@ test('raiz do painel rola por dentro quando o conteúdo passa da altura', () => 
   assert.match(code, /height:\s*'100%'/);
 });
 
+test('cliente conecta Mercado Livre só pelas rotas do host e pelo link de autorização', () => {
+  const code = readFileSync(clientPath, 'utf8');
+  assert.match(code, /\/mercadolivre\/status/);
+  assert.match(code, /auth\.mercadolivre\.com\.br\/oauth/);
+  assert.doesNotMatch(code, /api\.mercadolibre\.com/);
+});
+
 test('cliente tem sintaxe válida para o ModuleLoader', () => {
   const code = readFileSync(clientPath, 'utf8');
   assert.doesNotThrow(() => new Script(code));

@@ -16,7 +16,8 @@ import { join } from 'node:path';
 import { collectAll } from './lib/collect.js';
 import { Config, resolveConfig } from './lib/config.js';
 import { fetchBrowser, fetchDirect } from './lib/fetch-page.js';
-import { createRoutes, PREFIX } from './lib/routes.js';
+import { createMlAuth, REDIRECT_URI, searchBoard } from './lib/adapters/mercadolivre.js';
+import { createRoutes, PREFIX, RouteError } from './lib/routes.js';
 import { normalizeSettings, openStateStore } from './lib/state.js';
 
 /** Lê a versão a cada montagem, para refletir o pacote em disco. */
@@ -57,6 +58,47 @@ export function apply(ctx, applied) {
   const dataDir = config.dataDir !== '' ? config.dataDir : join(dshHome, 'dsh-placas-preco');
   const catalog = loadCatalog();
   const store = openStateStore({ dir: dataDir, logger });
+  const credentials = typeof ctx.get === 'function' ? ctx.get('credentials') : ctx.credentials;
+  const mlAuth = createMlAuth({ credentials });
+
+  /**
+   * @param {unknown} error
+   * @returns {never}
+   */
+  function mlFail(error) {
+    if (error?.code === 'ml-app-not-configured' || error?.code === 'ml-not-connected') {
+      throw new RouteError(400, 'bad-request', 'Configure primeiro o aplicativo na seção Mercado Livre.');
+    }
+    if (error?.code === 'ml-api-error') {
+      throw new RouteError(502, 'mercadolivre-error', 'O Mercado Livre recusou o pedido. Confira o código e tente de novo.');
+    }
+    throw error;
+  }
+
+  async function mlSaveCredentials(input) {
+    try {
+      await mlAuth.saveAppCredentials(input);
+    } catch (error) {
+      mlFail(error);
+    }
+    return mlAuth.status();
+  }
+
+  async function mlExchange(code, redirectUri) {
+    try {
+      return await mlAuth.exchange(code, redirectUri ?? REDIRECT_URI);
+    } catch (error) {
+      return mlFail(error);
+    }
+  }
+
+  /**
+   * @param {object} board
+   */
+  async function mlCollect(board) {
+    const accessToken = await mlAuth.getAccessToken();
+    return searchBoard({ board, accessToken });
+  }
 
   /**
    * Junta os padrões do manifesto com os ajustes salvos pelo painel.
@@ -121,6 +163,7 @@ export function apply(ctx, applied) {
       },
       fetchDirect: (url, opts) => fetchDirect(url, opts),
       fetchBrowser: (url, opts) => fetchBrowser(url, { ...opts, chromiumPath: settings.chromiumPath }),
+      mlCollect,
     });
     await store.update((draft) => {
       draft.offers = result.offers;
@@ -140,6 +183,9 @@ export function apply(ctx, applied) {
     applySettings,
     applyTarget,
     refresh,
+    mlStatus: () => mlAuth.status(),
+    mlSaveCredentials,
+    mlExchange,
   });
 
   ctx.effect(() => {

@@ -42,6 +42,9 @@ function fakeDeps(overrides = {}) {
     refresh: async () => ({ offers: 0, stores: {} }),
     getSettings: async () => ({ timeoutDirectSegundos: 15 }),
     applySettings: async (patch) => ({ timeoutDirectSegundos: 15, ...patch }),
+    mlStatus: async () => ({ hasAppCredentials: false, connected: false, userId: null }),
+    mlSaveCredentials: async () => ({ hasAppCredentials: true, connected: false, userId: null }),
+    mlExchange: async (code) => ({ connected: true, userId: 9, echo: code }),
     ...overrides,
   };
 }
@@ -82,6 +85,43 @@ test('alvo inválido recebe 400 e alvo válido grava', async () => {
     assert.equal(good.status, 200);
     const body = await good.json();
     assert.equal(body.targets.b1, 90000);
+  });
+});
+
+test('status do Mercado Livre devolve só conexão, sem segredos', async () => {
+  await withServer(fakeDeps(), async (base) => {
+    const res = await fetch(`${base}/placas-preco/mercadolivre/status`);
+    assert.equal(res.status, 200);
+    const text = await res.text();
+    assert.equal(text.includes('secret'), false);
+    const body = JSON.parse(text);
+    assert.equal(body.connected, false);
+    assert.equal(body.hasAppCredentials, false);
+  });
+});
+
+test('credenciais vazias do aplicativo recebem 400', async () => {
+  await withServer(fakeDeps(), async (base) => {
+    const res = await fetch(`${base}/placas-preco/mercadolivre/credentials`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ clientId: '', clientSecret: 'x' }),
+    });
+    assert.equal(res.status, 400);
+  });
+});
+
+test('troca de código chama o adaptador e devolve conexão', async () => {
+  await withServer(fakeDeps(), async (base) => {
+    const res = await fetch(`${base}/placas-preco/mercadolivre/exchange`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ code: 'abc' }),
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.connected, true);
+    assert.equal(body.echo, 'abc');
   });
 });
 

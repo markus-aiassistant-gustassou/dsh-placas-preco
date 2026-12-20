@@ -78,6 +78,53 @@ test('resposta direta com sucesso não chama o navegador', async () => {
   assert.equal(browserCalls, 0);
 });
 
+test('Mercado Livre via API coleta oferta com via api', async () => {
+  const result = await collectAll({
+    boards: [BOARD],
+    stores: [STORES[1]],
+    settings: SETTINGS,
+    fetchDirect: async () => {
+      throw new Error('não deve chamar leitura direta');
+    },
+    fetchBrowser: async () => {
+      throw new Error('não deve chamar navegador');
+    },
+    mlCollect: async () => [
+      {
+        title: 'Placa Mãe Asus Prime B760m-a D4',
+        url: 'https://produto.mercadolivre.com.br/MLB1',
+        pixCentavos: null,
+        cardCentavos: 89999,
+        sellerName: 'LOJAEXEMPLO',
+      },
+    ],
+    now: () => '2026-12-20T15:00:00.000Z',
+  });
+  assert.equal(result.offers.length, 1);
+  assert.equal(result.offers[0].via, 'api');
+  assert.equal(result.offers[0].cardCentavos, 89999);
+  assert.equal(result.storeStatus.mercadolivre.status, 'ok');
+  assert.equal(result.storeStatus.mercadolivre.via, 'api');
+});
+
+test('Mercado Livre sem conexão fica bloqueada mesmo com coletor presente', async () => {
+  const error = new Error('não conectado');
+  error.code = 'ml-not-connected';
+  const result = await collectAll({
+    boards: [BOARD],
+    stores: [STORES[1]],
+    settings: SETTINGS,
+    fetchDirect: async () => '',
+    fetchBrowser: async () => '',
+    mlCollect: async () => {
+      throw error;
+    },
+    now: () => '2026-12-20T15:00:00.000Z',
+  });
+  assert.equal(result.offers.length, 0);
+  assert.equal(result.storeStatus.mercadolivre.status, 'blocked');
+});
+
 test('Mercado Livre não dispara nenhuma busca de página', async () => {
   let calls = 0;
   const result = await collectAll({

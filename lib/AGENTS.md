@@ -12,9 +12,9 @@
 | `parseFor` | 44-53 | `store, board, html, url` | Escolhe o tradutor da loja para a página buscada. |
 | `bestOffer` | 59-68 | `offers` | Escolhe a oferta de menor preço entre as encontradas. |
 | `pool` | 75-85 | `items, concurrency, worker` | Executa tarefas com limite de concorrência. |
-| `collectAll` | 98-196 | `options` | Roda a coleta completa e devolve ofertas, estado por loja e registros para o histórico. |
+| `collectAll` | 98-212 | `options` | Roda a coleta completa e devolve ofertas, estado por loja e registros para o histórico. |
 | `collectAll.note` | 115-118 | `storeId, status` | Registra o estado parcial de uma loja durante a coleta. |
-| `collectAll.recordOffer` | 132-152 | `combo, offer, via` | Grava oferta e registro de histórico de uma combinação. |
+| `collectAll.recordOffer` | 134-154 | `combo, offer, via` | Grava oferta e registro de histórico de uma combinação. |
 
 ### `config.js`
 
@@ -57,8 +57,8 @@
 | `requireMethod` | 108-113 | `req, res, method` | Confere o método e responde 405 quando não bate. |
 | `readJson` | 121-136 | `req, limit = 65536` | Lê um corpo JSON com limite. |
 | `failFromError` | 143-147 | `res, error, deps` | Traduz exceção conhecida em resposta HTTP ou erro 500 genérico. |
-| `createRoutes` | 162-219 | `deps` | Monta o handler HTTP. |
-| `createRoutes.handler` | 163-218 | `req, res` | Atende uma requisição do painel nas rotas do prefixo. |
+| `createRoutes` | 165-254 | `deps` | Monta o handler HTTP. |
+| `createRoutes.handler` | 166-253 | `req, res` | Atende uma requisição do painel nas rotas do prefixo. |
 
 ### `state.js`
 

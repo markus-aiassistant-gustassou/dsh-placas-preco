@@ -2,7 +2,7 @@
 
 Plugin do DSH que acompanha preços de placas-mãe LGA 1700 com 4 slots DDR4 nas principais lojas brasileiras, com painel na barra lateral, preço alvo por placa, histórico de coletas e destaque para oferta abaixo do alvo.
 
-A coleta roda no servidor do DSH quando você aperta atualizar no painel: primeiro leitura direta da página e, quando a loja responde 403, leitura pelo Chromium em modo sem tela. Nenhuma loja recebe login, senha ou resolve tela de verificação por automação. Mercado Livre fica bloqueado nesta versão e entra pela API oficial na segunda versão, com credencial de aplicativo guardada no cofre de credenciais do DSH.
+A coleta roda no servidor do DSH quando você aperta atualizar no painel: primeiro leitura direta da página e, quando a loja responde 403, leitura pelo Chromium em modo sem tela. Nenhuma loja recebe login, senha ou resolve tela de verificação por automação. Mercado Livre entra pela API oficial depois que o usuário conecta um aplicativo de desenvolvedor na seção Mercado Livre das configurações, com as credenciais guardadas no cofre de credenciais do DSH.
 
 ## Desenvolvimento
 
