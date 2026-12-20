@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { test } from 'node:test';
+
+import { createRoutes } from '../lib/routes.js';
+
+async function withServer(deps, fn) {
+  const handler = createRoutes(deps);
+  const server = createServer((req, res) => {
+    void handler(req, res);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await fn(base);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+const silentLogger = { warn() {}, info() {}, error() {} };
+
+function fakeDeps(overrides = {}) {
+  const state = {
+    version: 1,
+    targets: {},
+    settings: {},
+    offers: [],
+    storeStatus: {},
+    history: [],
+  };
+  return {
+    version: '0.1.0',
+    loadedAt: '2026-12-20T15:00:00.000Z',
+    logger: silentLogger,
+    getState: async () => state,
+    applyTarget: async (boardId, centavos) => {
+      if (centavos === null) delete state.targets[boardId];
+      else state.targets[boardId] = centavos;
+      return state;
+    },
+    refresh: async () => ({ offers: 0, stores: {} }),
+    getSettings: async () => ({ timeoutDirectSegundos: 15 }),
+    applySettings: async (patch) => ({ timeoutDirectSegundos: 15, ...patch }),
+    ...overrides,
+  };
+}
+
+test('health devolve versão e loadedAt', async () => {
+  await withServer(fakeDeps(), async (base) => {
+    const res = await fetch(`${base}/placas-preco/health`);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.version, '0.1.0');
+    assert.equal(body.loadedAt, '2026-12-20T15:00:00.000Z');
+  });
+});
+
+test('requisição cross-site recebe 403', async () => {
+  await withServer(fakeDeps(), async (base) => {
+    const res = await fetch(`${base}/placas-preco/state`, {
+      headers: { 'sec-fetch-site': 'cross-site' },
+    });
+    assert.equal(res.status, 403);
+  });
+});
+
+test('alvo inválido recebe 400 e alvo válido grava', async () => {
+  await withServer(fakeDeps(), async (base) => {
+    const bad = await fetch(`${base}/placas-preco/target`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ boardId: 'b1', centavos: -10 }),
+    });
+    assert.equal(bad.status, 400);
+    const good = await fetch(`${base}/placas-preco/target`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ boardId: 'b1', centavos: 90000 }),
+    });
+    assert.equal(good.status, 200);
+    const body = await good.json();
+    assert.equal(body.targets.b1, 90000);
+  });
+});
+
+test('rota desconhecida recebe 404', async () => {
+  await withServer(fakeDeps(), async (base) => {
+    const res = await fetch(`${base}/placas-preco/inexistente`);
+    assert.equal(res.status, 404);
+  });
+});

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Motherboard prices",
+    "description": "Tracks prices of LGA 1700 motherboards with 4 DDR4 slots across Brazilian stores, with target price, history and a sidebar panel. Direct reads first, Chromium fallback when a store blocks with 403. Mercado Livre joins in version 2 via the official API.",
+    "detail": "docs/DETAIL.md"
+  }
+}
