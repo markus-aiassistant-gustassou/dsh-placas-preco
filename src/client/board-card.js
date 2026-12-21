@@ -64,16 +64,22 @@ export function BoardCard(board, summary, actions) {
           value: draft,
           placeholder: t('targetPlaceholder'),
           onChange: (event) => actions.onDraft(board.id, typeof event === 'string' ? event : event?.target?.value ?? ''),
+          onKeyDown: (event) => {
+            if (event?.key === 'Enter') {
+              event.preventDefault?.();
+              actions.onSave(board.id);
+            }
+          },
         }),
       ),
-      h(Button, { onClick: () => actions.onSave(board.id), disabled: actions.busy }, t('save')),
+      h(Button, { onClick: () => actions.onSave(board.id), disabled: actions.saving }, t('save')),
       target !== null
-        ? h(Button, { variant: 'ghost', onClick: () => actions.onClear(board.id), disabled: actions.busy }, t('clearTarget'))
+        ? h(Button, { variant: 'ghost', onClick: () => actions.onClear(board.id), disabled: actions.saving }, t('clearTarget'))
         : null,
     ),
   );
-  if (msg) {
-    children.push(h('div', { key: 'msg', style: { fontSize: 12, marginTop: 6, color: 'var(--dsw-alias-state-error-primary)' } }, msg));
+  if (msg?.text) {
+    children.push(h('div', { key: 'msg', style: { fontSize: 12, marginTop: 6, color: msg.ok ? 'var(--dsw-alias-state-business-primary)' : 'var(--dsw-alias-state-error-primary)' } }, msg.text));
   }
   return h('section', {
     key: board.id,

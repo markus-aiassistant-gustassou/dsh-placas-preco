@@ -81,6 +81,8 @@ var pt = {
   targetPlaceholder: "ex.: 900,00",
   save: "Salvar",
   clearTarget: "Limpar",
+  targetSaved: "Pre\xE7o alvo salvo.",
+  targetCleared: "Pre\xE7o alvo limpo.",
   belowTarget: "Abaixo do alvo",
   storeStates: "Estado das lojas",
   statusOk: "Pre\xE7os coletados",
@@ -114,7 +116,7 @@ var pt = {
   allStores: "Todas as lojas",
   saveSettings: "Salvar configura\xE7\xF5es",
   settingsSaved: "Configura\xE7\xF5es salvas.",
-  invalidTarget: "Digite um valor como 900,00 ou limpe o campo.",
+  invalidTarget: "Digite um valor como 900,00 ou 900.00, ou limpe o campo.",
   mlTitle: "Mercado Livre pela API oficial",
   mlIntro: "Opcional. Sem isto, o Mercado Livre fica bloqueado. Nunca digite sua senha do Mercado Livre aqui.",
   mlRedirectLabel: "URL de retorno do aplicativo (cole exatamente isto no portal do desenvolvedor)",
@@ -173,10 +175,16 @@ function inputToCents(value) {
   const clean = String(value).replace(/R\$\s?/g, "").replace(/ /g, " ").trim();
   if (clean === "") return null;
   const match = clean.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/);
-  if (!match) return void 0;
-  const reais = Number(match[1].replace(/\./g, ""));
-  const cents = Number((match[2] ?? "00").padEnd(2, "0"));
-  return reais * 100 + cents;
+  if (match) {
+    const reais = Number(match[1].replace(/\./g, ""));
+    const cents = Number((match[2] ?? "00").padEnd(2, "0"));
+    return reais * 100 + cents;
+  }
+  const dotDecimal = clean.match(/^(\d+)\.(\d{1,2})$/);
+  if (dotDecimal) {
+    return Number(dotDecimal[1]) * 100 + Number(dotDecimal[2].padEnd(2, "0"));
+  }
+  return void 0;
 }
 function inputValue(event) {
   if (typeof event === "string") return event;
@@ -243,15 +251,21 @@ function BoardCard(board, summary, actions) {
         h(import_client.Input, {
           value: draft,
           placeholder: t("targetPlaceholder"),
-          onChange: (event) => actions.onDraft(board.id, typeof event === "string" ? event : event?.target?.value ?? "")
+          onChange: (event) => actions.onDraft(board.id, typeof event === "string" ? event : event?.target?.value ?? ""),
+          onKeyDown: (event) => {
+            if (event?.key === "Enter") {
+              event.preventDefault?.();
+              actions.onSave(board.id);
+            }
+          }
         })
       ),
-      h(import_client.Button, { onClick: () => actions.onSave(board.id), disabled: actions.busy }, t("save")),
-      target !== null ? h(import_client.Button, { variant: "ghost", onClick: () => actions.onClear(board.id), disabled: actions.busy }, t("clearTarget")) : null
+      h(import_client.Button, { onClick: () => actions.onSave(board.id), disabled: actions.saving }, t("save")),
+      target !== null ? h(import_client.Button, { variant: "ghost", onClick: () => actions.onClear(board.id), disabled: actions.saving }, t("clearTarget")) : null
     )
   );
-  if (msg) {
-    children.push(h("div", { key: "msg", style: { fontSize: 12, marginTop: 6, color: "var(--dsw-alias-state-error-primary)" } }, msg));
+  if (msg?.text) {
+    children.push(h("div", { key: "msg", style: { fontSize: 12, marginTop: 6, color: msg.ok ? "var(--dsw-alias-state-business-primary)" : "var(--dsw-alias-state-error-primary)" } }, msg.text));
   }
   return h("section", {
     key: board.id,
@@ -303,6 +317,7 @@ function Panel(props) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [savingTarget, setSavingTarget] = useState(false);
   const [query, setQuery] = useState("");
   const [drafts, setDrafts] = useState({});
   const [messages, setMessages] = useState({});
@@ -343,19 +358,22 @@ function Panel(props) {
   const saveTarget = useCallback(async (boardId, clear) => {
     const cents = clear ? null : inputToCents(drafts[boardId] ?? "");
     if (cents === void 0) {
-      setMessages((current) => ({ ...current, [boardId]: t("invalidTarget") }));
+      setMessages((current) => ({ ...current, [boardId]: { text: t("invalidTarget"), ok: false } }));
       return;
     }
-    setBusy(true);
+    setSavingTarget(true);
     try {
       await api("/target", { method: "POST", body: { boardId, centavos: cents } });
-      setMessages((current) => ({ ...current, [boardId]: "" }));
+      setMessages((current) => ({
+        ...current,
+        [boardId]: { text: cents === null ? t("targetCleared") : t("targetSaved"), ok: true }
+      }));
       setDrafts((current) => ({ ...current, [boardId]: cents === null ? "" : centsToInput(cents) }));
       await load();
     } catch (caught) {
-      setMessages((current) => ({ ...current, [boardId]: caught?.message ?? t("loadError") }));
+      setMessages((current) => ({ ...current, [boardId]: { text: caught?.message ?? t("loadError"), ok: false } }));
     } finally {
-      setBusy(false);
+      setSavingTarget(false);
     }
   }, [drafts, load]);
   const summaries = useMemo(() => {
@@ -383,7 +401,7 @@ function Panel(props) {
         best,
         target: data.targets?.[board.id] ?? null,
         draft: drafts[board.id] ?? "",
-        msg: messages[board.id] ?? "",
+        msg: messages[board.id] ?? null,
         lowestSeen: lowestByBoard.get(board.id) ?? null,
         storesById,
         price: best ? best.pixCentavos ?? best.cardCentavos : null
@@ -473,7 +491,7 @@ function Panel(props) {
     }
     for (const summary of summaries) {
       children.push(BoardCard(summary.board, summary, {
-        busy,
+        saving: savingTarget,
         onDraft: (boardId, value) => setDrafts((current) => ({ ...current, [boardId]: value })),
         onSave: (boardId) => void saveTarget(boardId, false),
         onClear: (boardId) => void saveTarget(boardId, true)

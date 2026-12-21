@@ -57,6 +57,7 @@ export function Panel(props) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [savingTarget, setSavingTarget] = useState(false);
   const [query, setQuery] = useState('');
   const [drafts, setDrafts] = useState({});
   const [messages, setMessages] = useState({});
@@ -101,19 +102,22 @@ export function Panel(props) {
   const saveTarget = useCallback(async (boardId, clear) => {
     const cents = clear ? null : inputToCents(drafts[boardId] ?? '');
     if (cents === undefined) {
-      setMessages((current) => ({ ...current, [boardId]: t('invalidTarget') }));
+      setMessages((current) => ({ ...current, [boardId]: { text: t('invalidTarget'), ok: false } }));
       return;
     }
-    setBusy(true);
+    setSavingTarget(true);
     try {
       await api('/target', { method: 'POST', body: { boardId, centavos: cents } });
-      setMessages((current) => ({ ...current, [boardId]: '' }));
+      setMessages((current) => ({
+        ...current,
+        [boardId]: { text: cents === null ? t('targetCleared') : t('targetSaved'), ok: true },
+      }));
       setDrafts((current) => ({ ...current, [boardId]: cents === null ? '' : centsToInput(cents) }));
       await load();
     } catch (caught) {
-      setMessages((current) => ({ ...current, [boardId]: caught?.message ?? t('loadError') }));
+      setMessages((current) => ({ ...current, [boardId]: { text: caught?.message ?? t('loadError'), ok: false } }));
     } finally {
-      setBusy(false);
+      setSavingTarget(false);
     }
   }, [drafts, load]);
 
@@ -144,7 +148,7 @@ export function Panel(props) {
           best,
           target: data.targets?.[board.id] ?? null,
           draft: drafts[board.id] ?? '',
-          msg: messages[board.id] ?? '',
+          msg: messages[board.id] ?? null,
           lowestSeen: lowestByBoard.get(board.id) ?? null,
           storesById,
           price: best ? best.pixCentavos ?? best.cardCentavos : null,
@@ -225,7 +229,7 @@ export function Panel(props) {
     }
     for (const summary of summaries) {
       children.push(BoardCard(summary.board, summary, {
-        busy,
+        saving: savingTarget,
         onDraft: (boardId, value) => setDrafts((current) => ({ ...current, [boardId]: value })),
         onSave: (boardId) => void saveTarget(boardId, false),
         onClear: (boardId) => void saveTarget(boardId, true),

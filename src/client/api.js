@@ -57,10 +57,16 @@ export function inputToCents(value) {
   const clean = String(value).replace(/R\$\s?/g, '').replace(/ /g, ' ').trim();
   if (clean === '') return null;
   const match = clean.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/);
-  if (!match) return undefined;
-  const reais = Number(match[1].replace(/\./g, ''));
-  const cents = Number((match[2] ?? '00').padEnd(2, '0'));
-  return reais * 100 + cents;
+  if (match) {
+    const reais = Number(match[1].replace(/\./g, ''));
+    const cents = Number((match[2] ?? '00').padEnd(2, '0'));
+    return reais * 100 + cents;
+  }
+  const dotDecimal = clean.match(/^(\d+)\.(\d{1,2})$/);
+  if (dotDecimal) {
+    return Number(dotDecimal[1]) * 100 + Number(dotDecimal[2].padEnd(2, '0'));
+  }
+  return undefined;
 }
 
 /**

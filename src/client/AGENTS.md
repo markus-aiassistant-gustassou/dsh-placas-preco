@@ -11,14 +11,14 @@
 | `api` | 17-38 | `path, options = {}` | Chama as rotas do host e converte erro HTTP em exceção com a mensagem do servidor. |
 | `formatBRL` | 41-44 | `cents` | Formata centavos como moeda brasileira para exibição. |
 | `centsToInput` | 47-49 | `cents` | Formata centavos como texto editável no campo de alvo. |
-| `inputToCents` | 56-64 | `value` | Converte o texto digitado em centavos. |
-| `inputValue` | 70-73 | `event` | Extrai o texto de um evento de campo de entrada. |
+| `inputToCents` | 56-70 | `value` | Converte o texto digitado em centavos. |
+| `inputValue` | 76-79 | `event` | Extrai o texto de um evento de campo de entrada. |
 
 ### `board-card.js`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `BoardCard` | 21-88 | `board, summary, actions` | Desenha o cartão de uma placa com preço, alvo e oferta. |
+| `BoardCard` | 21-94 | `board, summary, actions` | Desenha o cartão de uma placa com preço, alvo e oferta. |
 
 ### `entry.js`
 
@@ -41,7 +41,7 @@
 | `PanelIcon` | 22-30 | none | Desenha o ícone da placa mãe usado na barra lateral. |
 | `openSettings` | 33-52 | `ctx` | Rota para as configurações do pacote, sem lançar quando indisponível. |
 | `openSettings.step` | 39-46 | none | Procura a raiz de configurações na página e rola até ela. |
-| `Panel` | 55-270 | `props` | Página do painel com cartões por placa e estado das lojas. |
+| `Panel` | 55-274 | `props` | Página do painel com cartões por placa e estado das lojas. |
 
 ### `searchable-multi-select.js`
 
