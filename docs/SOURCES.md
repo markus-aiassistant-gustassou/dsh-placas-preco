@@ -18,6 +18,16 @@ Levantamento feito em 20 de dezembro de 2026, a partir deste ambiente, com leitu
 | Patoloco | `/busca/?buscar-por=` | A busca do modelo não retornou resultados no teste. |
 | Mercado Livre | API oficial e listagem | API sem credencial devolveu 403 "forbidden". A listagem parou no login mesmo no Chromium. Bloqueado na versão 1, com entrada pela API oficial na versão 2. |
 
+## Lojas adicionadas em 21 de dezembro de 2026
+
+| Loja | Endereço de busca usado | Resultado |
+|---|---|---|
+| ChipArt | `/catalogsearch/result/?q=` | Loja de informática gaúcha fundada em 2003, com CNPJ no site. Busca responde, mas retornou 0 produtos para os termos do catálogo, incluindo DS3H DDR4 e PRO B760M-P DDR4. Entra como fonte legível hoje sem oferta. |
+| HardStore | `/shop/catalog?filter_search=` | Loja de informática de Porto Alegre e Caxias do Sul, com CNPJ no site. Busca responde e a coleta achou a MSI PRO B760M-P DDR4 por leitura direta. Cartões esgotados são rejeitados pela regra de disponibilidade. |
+| Havan | `/catalogsearch/result/?q=` | Busca genérica por placa-mãe B760m retornou "não encontramos". Sem sortimento dessas placas, não foi adicionada. |
+| InfoStore, Kalunga, Fujioka e Fast Shop | padrão de busca não descoberto na sondagem | Ficaram fora por falta de padrão de busca legível hoje, não por juízo de confiança. |
+| Magazine Luiza e Casas Bahia | direto devolve 403 | Ficaram fora nesta rodada: bloqueio ao robô e modelo de marketplace com vendedor terceiro, que mistura importado. |
+
 ## Placas do catálogo inicial
 
 Critério de inclusão: socket LGA 1700 e 4 slots de memória DDR4.

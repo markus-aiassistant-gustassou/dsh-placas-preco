@@ -95,6 +95,18 @@
       "searchUrlTemplate": "https://www.fgtec.com.br/catalogsearch/result/?q={q}"
     },
     {
+      "id": "chipart",
+      "nome": "ChipArt",
+      "tipo": "listing",
+      "searchUrlTemplate": "https://www.chipart.com.br/catalogsearch/result/?q={q}"
+    },
+    {
+      "id": "hardstore",
+      "nome": "HardStore",
+      "tipo": "listing",
+      "searchUrlTemplate": "https://www.hardstore.com.br/shop/catalog?filter_search={q}"
+    },
+    {
       "id": "ciapc",
       "nome": "CIA PC",
       "tipo": "listing",
