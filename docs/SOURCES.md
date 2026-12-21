@@ -28,6 +28,12 @@ Levantamento feito em 20 de dezembro de 2026, a partir deste ambiente, com leitu
 | InfoStore, Kalunga, Fujioka e Fast Shop | padrão de busca não descoberto na sondagem | Ficaram fora por falta de padrão de busca legível hoje, não por juízo de confiança. |
 | Magazine Luiza e Casas Bahia | direto devolve 403 | Ficaram fora nesta rodada: bloqueio ao robô e modelo de marketplace com vendedor terceiro, que mistura importado. |
 
+## Outros chipsets LGA 1700 conferidos em 21 de dezembro de 2026
+
+* **B660**: ASUS Prime B660M-A D4 e ASUS TUF Gaming B660M-PLUS D4 têm 4 x DIMM na ficha técnica oficial da ASUS Brasil. Entraram no catálogo, mas hoje estão sem oferta nas lojas sondadas: a KaBuM! não lista as duas, e na Guerra Digital a TUF B660M-PLUS D4 aparece esgotada. O painel mostra sem oferta enquanto não voltar estoque.
+* **Z690**: existem modelos DDR4, como Prime e TUF Z690 D4, em geral ATX e de faixa premium. A sondagem na KaBuM! não retornou oferta desses modelos. Não entraram no catálogo porque o recorte inicial é de placas mATX de custo menor. Se o formato ATX interessar, os modelos podem ser adicionados com a mesma conferência de ficha oficial.
+* **H610**: quase toda a linha é de 2 slots. A ASUS Prime H610M-A D4, que o nome sugere ser a versão completa, tem 2 x DIMM na ficha oficial brasileira. Fica fora do critério de 4 slots, assim como H610M-K, H610M-E, H610M-F e MSI PRO H610M-G conferidos na sondagem.
+
 ## Placas do catálogo inicial
 
 Critério de inclusão: socket LGA 1700 e 4 slots de memória DDR4.

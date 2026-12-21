@@ -83,6 +83,27 @@ test('rejeita a Gaming AC de 2 slots', () => {
   );
 });
 
+const B660_PRIME = {
+  id: 'asus-prime-b660m-a-d4',
+  matchSequence: ['b660m', 'a'],
+  includeAny: [['d4'], ['ddr4']],
+  excludeTokens: ['ddr5'],
+};
+const B660_TUF = {
+  id: 'asus-tuf-b660m-plus-d4',
+  matchSequence: ['b660m', 'plus'],
+  includeAny: [['d4'], ['ddr4']],
+  excludeTokens: ['ddr5'],
+};
+
+test('aceita as B660 D4 e não confunde com as B760 de nome igual', () => {
+  assert.equal(titleMatchesBoard('Placa-Mãe ASUS Prime B660M-A D4, Intel LGA 1700, mATX, DDR4', B660_PRIME), true);
+  assert.equal(titleMatchesBoard('Placa-Mãe ASUS Prime B660M-A D4, Intel LGA 1700, mATX, DDR4', PRIME), false);
+  assert.equal(titleMatchesBoard('Placa-Mãe ASUS Prime B760M-A, Intel LGA 1700, D4, mATX, DDR4', B660_PRIME), false);
+  assert.equal(titleMatchesBoard('Placa Mãe Asus TUF Gaming B660M-PLUS D4, Intel LGA 1700, mATX, DDR4', B660_TUF), true);
+  assert.equal(titleMatchesBoard('Placa Mãe Asus TUF Gaming B760M-PLUS D4, Intel LGA 1700, mATX, DDR4', B660_TUF), false);
+});
+
 test('aceita a MSI PRO B760M-P DDR4 e rejeita a gêmea DDR5', () => {
   assert.equal(
     titleMatchesBoard('Placa Mãe Msi Pro B760m-p Ddr4 Socket LGA 1700 4x Ddr4', MSI_P),

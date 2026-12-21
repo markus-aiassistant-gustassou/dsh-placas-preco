@@ -54,6 +54,28 @@
       "matchSequence": ["b760m", "p"],
       "includeAny": [["d4"], ["ddr4"]],
       "excludeTokens": ["ddr5"]
+    },
+    {
+      "id": "asus-prime-b660m-a-d4",
+      "nome": "ASUS Prime B660M-A D4",
+      "fabricante": "ASUS",
+      "searchTerm": "B660M-A D4",
+      "kabumSearchTerm": "placa-mae-prime-b660m-a-d4",
+      "kabumCode": null,
+      "matchSequence": ["b660m", "a"],
+      "includeAny": [["d4"], ["ddr4"]],
+      "excludeTokens": ["ddr5"]
+    },
+    {
+      "id": "asus-tuf-b660m-plus-d4",
+      "nome": "ASUS TUF Gaming B660M-PLUS D4",
+      "fabricante": "ASUS",
+      "searchTerm": "B660M-PLUS D4",
+      "kabumSearchTerm": "placa-mae-tuf-gaming-b660m-plus-d4",
+      "kabumCode": null,
+      "matchSequence": ["b660m", "plus"],
+      "includeAny": [["d4"], ["ddr4"]],
+      "excludeTokens": ["ddr5"]
     }
   ],
   "stores": [
