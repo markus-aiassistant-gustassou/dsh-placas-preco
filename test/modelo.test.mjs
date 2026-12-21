@@ -104,6 +104,32 @@ test('aceita as B660 D4 e não confunde com as B760 de nome igual', () => {
   assert.equal(titleMatchesBoard('Placa Mãe Asus TUF Gaming B760M-PLUS D4, Intel LGA 1700, mATX, DDR4', B660_TUF), false);
 });
 
+const TERM_V2 = {
+  id: 'maxsun-terminator-b760m-d4-v2',
+  matchSequence: ['terminator', 'b760m', 'd4', 'v2'],
+  includeAny: [['ddr4']],
+  excludeTokens: ['ddr5', 'wifi'],
+};
+const TERM_WIFI_V2 = {
+  id: 'maxsun-terminator-b760m-d4-wifi-v2',
+  matchSequence: ['terminator', 'b760m', 'd4', 'wifi'],
+  includeAny: [['ddr4']],
+  excludeTokens: ['ddr5'],
+};
+
+test('aceita as Maxsun Terminator D4 e separa a versão WiFi', () => {
+  const base = 'Placa Mãe MAXSUN Terminator B760M D4 V2, Chipset B760, Intel LGA 1700, m-ATX, DDR4';
+  assert.equal(titleMatchesBoard(base, TERM_V2), true);
+  assert.equal(titleMatchesBoard(base, TERM_WIFI_V2), false);
+  const wifi = 'Placa Mãe Maxsun Terminator B760M D4 WiFi V2, Chipset B760, Intel LGA 1700, mATX, DDR4';
+  assert.equal(titleMatchesBoard(wifi, TERM_WIFI_V2), true);
+  assert.equal(titleMatchesBoard(wifi, TERM_V2), false);
+  assert.equal(
+    titleMatchesBoard('Placa Mãe Maxsun Challenger B760M-H, Chipset B760, Intel LGA 1700, mATX, DDR4', TERM_V2),
+    false,
+  );
+});
+
 test('aceita a MSI PRO B760M-P DDR4 e rejeita a gêmea DDR5', () => {
   assert.equal(
     titleMatchesBoard('Placa Mãe Msi Pro B760m-p Ddr4 Socket LGA 1700 4x Ddr4', MSI_P),

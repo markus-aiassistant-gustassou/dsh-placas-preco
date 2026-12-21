@@ -7,14 +7,14 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `searchUrlFor` | 22-25 | `store, board` | Monta a URL de busca da loja para a placa. |
-| `productUrlFor` | 32-35 | `store, board` | Monta a URL do produto Kabum pelo código, quando existe. |
-| `parseFor` | 44-53 | `store, board, html, url` | Escolhe o tradutor da loja para a página buscada. |
-| `bestOffer` | 59-68 | `offers` | Escolhe a oferta de menor preço entre as encontradas. |
-| `pool` | 75-85 | `items, concurrency, worker` | Executa tarefas com limite de concorrência. |
-| `collectAll` | 98-214 | `options` | Roda a coleta completa e devolve ofertas, estado por loja e registros para o histórico. |
-| `collectAll.note` | 115-118 | `storeId, status` | Registra o estado parcial de uma loja durante a coleta. |
-| `collectAll.recordOffer` | 137-157 | `combo, offer, via` | Grava oferta e registro de histórico de uma combinação. |
+| `searchUrlFor` | 23-28 | `store, board` | Monta a URL de busca da loja para a placa. |
+| `productUrlFor` | 35-38 | `store, board` | Monta a URL do produto Kabum pelo código, quando existe. |
+| `parseFor` | 47-57 | `store, board, html, url` | Escolhe o tradutor da loja para a página buscada. |
+| `bestOffer` | 63-72 | `offers` | Escolhe a oferta de menor preço entre as encontradas. |
+| `pool` | 79-89 | `items, concurrency, worker` | Executa tarefas com limite de concorrência. |
+| `collectAll` | 102-218 | `options` | Roda a coleta completa e devolve ofertas, estado por loja e registros para o histórico. |
+| `collectAll.note` | 119-122 | `storeId, status` | Registra o estado parcial de uma loja durante a coleta. |
+| `collectAll.recordOffer` | 141-161 | `combo, offer, via` | Grava oferta e registro de histórico de uma combinação. |
 
 ### `config.js`
 

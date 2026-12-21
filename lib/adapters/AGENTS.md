@@ -42,4 +42,12 @@
 | `createMlAuth` | 189-289 | `options = {}` | Guarda e renova as credenciais do aplicativo no cofre do DSH. |
 | `createMlAuth.readPayload` | 196-200 | none | Lê o registro do aplicativo no cofre, se houver. |
 | `createMlAuth.writePayload` | 202-204 | `payload` | Grava o registro do aplicativo no cofre por escrita serializada. |
+
+### `vtex.js`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `readOffer` | 20-29 | `offer` | Lê preço, estoque e vendedor do primeiro vendedor do item. |
+| `parseVtexSearch` | 38-67 | `data, board, baseUrl` | Converte a resposta da busca VTEX em ofertas da placa. |
+| `parseVtexHtml` | 77-93 | `html, board, baseUrl` | Aceita o JSON cru da API e também o JSON embrulhado em página do navegador, onde o corpo vem dentro de um elemento pre escapado. |
 <!-- agents-index:end -->

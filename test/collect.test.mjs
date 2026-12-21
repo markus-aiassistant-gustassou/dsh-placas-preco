@@ -80,6 +80,55 @@ test('loja com preferBrowser vai direto ao navegador sem leitura direta', async 
   assert.equal(result.offers[0].pixCentavos, 85914);
 });
 
+test('modelo de busca VTEX preenche o termo nas duas ocorrências', async () => {
+  let capturedUrl = '';
+  const stores = [
+    { id: 'vtexcheck', nome: 'VTEX', tipo: 'listing', searchUrlTemplate: 'https://loja.example/{q}?_q={q}&map=ft' },
+  ];
+  await collectAll({
+    boards: [BOARD],
+    stores,
+    settings: { ...SETTINGS, activeStores: ['vtexcheck'] },
+    fetchDirect: async (url) => {
+      capturedUrl = url;
+      return '';
+    },
+    fetchBrowser: async () => '',
+    now: () => '2026-12-20T15:00:00.000Z',
+  });
+  assert.equal(capturedUrl.includes('{q}'), false);
+  assert.match(capturedUrl, /B760M-A%20D4\?_q=B760M-A%20D4&map=ft/);
+});
+
+test('loja VTEX busca pela sequência do modelo e lê o JSON da API', async () => {
+  let capturedUrl = '';
+  const stores = [
+    { id: 'vtex', nome: 'VTEX', tipo: 'vtex', searchUrlTemplate: 'https://loja.example/api?ft={q}' },
+  ];
+  const payload = JSON.stringify([
+    {
+      productName: 'Placa-Mãe ASUS Prime B760M-A, Intel LGA 1700, D4, mATX, DDR4',
+      link: '/placa-mae-asus-prime-b760m-a/p',
+      items: [{ sellers: [{ commertialOffer: { Price: 799.99, AvailableQuantity: 3, SellerName: 'LOJA' } }] }],
+    },
+  ]);
+  const result = await collectAll({
+    boards: [BOARD],
+    stores,
+    settings: { ...SETTINGS, activeStores: ['vtex'] },
+    fetchDirect: async (url) => {
+      capturedUrl = url;
+      return payload;
+    },
+    fetchBrowser: async () => '',
+    now: () => '2026-12-20T15:00:00.000Z',
+  });
+  assert.match(capturedUrl, /ft=b760m%20a/);
+  assert.equal(result.offers.length, 1);
+  assert.equal(result.offers[0].via, 'direct');
+  assert.equal(result.offers[0].cardCentavos, 79999);
+});
+
 test('resposta direta com sucesso não chama o navegador', async () => {
   let browserCalls = 0;
   const result = await collectAll({

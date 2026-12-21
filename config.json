@@ -76,6 +76,28 @@
       "matchSequence": ["b660m", "plus"],
       "includeAny": [["d4"], ["ddr4"]],
       "excludeTokens": ["ddr5"]
+    },
+    {
+      "id": "maxsun-terminator-b760m-d4-v2",
+      "nome": "Maxsun Terminator B760M D4 V2",
+      "fabricante": "Maxsun",
+      "searchTerm": "MAXSUN Terminator B760M D4 V2",
+      "kabumSearchTerm": "placa-mae-maxsun-terminator-b760m-d4-v2",
+      "kabumCode": null,
+      "matchSequence": ["terminator", "b760m", "d4", "v2"],
+      "includeAny": [["ddr4"]],
+      "excludeTokens": ["ddr5", "wifi"]
+    },
+    {
+      "id": "maxsun-terminator-b760m-d4-wifi-v2",
+      "nome": "Maxsun Terminator B760M D4 WiFi V2",
+      "fabricante": "Maxsun",
+      "searchTerm": "MAXSUN Terminator B760M D4 WiFi V2",
+      "kabumSearchTerm": "placa-mae-maxsun-terminator-b760m-d4-wifi-v2",
+      "kabumCode": null,
+      "matchSequence": ["terminator", "b760m", "d4", "wifi"],
+      "includeAny": [["ddr4"]],
+      "excludeTokens": ["ddr5"]
     }
   ],
   "stores": [
@@ -128,6 +150,18 @@
       "nome": "HardStore",
       "tipo": "listing",
       "searchUrlTemplate": "https://www.hardstore.com.br/shop/catalog?filter_search={q}"
+    },
+    {
+      "id": "infostore",
+      "nome": "InfoStore",
+      "tipo": "vtex",
+      "searchUrlTemplate": "https://www.infostore.com.br/api/catalog_system/pub/products/search?ft={q}"
+    },
+    {
+      "id": "fastshop",
+      "nome": "Fast Shop",
+      "tipo": "vtex",
+      "searchUrlTemplate": "https://site.fastshop.com.br/api/catalog_system/pub/products/search?ft={q}"
     },
     {
       "id": "ciapc",
