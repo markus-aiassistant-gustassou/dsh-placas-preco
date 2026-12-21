@@ -164,6 +164,7 @@ export function apply(ctx, applied) {
       fetchDirect: (url, opts) => fetchDirect(url, opts),
       fetchBrowser: (url, opts) => fetchBrowser(url, { ...opts, chromiumPath: settings.chromiumPath }),
       mlCollect,
+      previousOffers: state.offers,
     });
     await store.update((draft) => {
       draft.offers = result.offers;

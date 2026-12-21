@@ -193,6 +193,62 @@ test('Mercado Livre sem conexão fica bloqueada mesmo com coletor presente', asy
   assert.equal(result.storeStatus.mercadolivre.status, 'blocked');
 });
 
+test('oferta anterior é mantida quando a loja falha na coleta', async () => {
+  const previous = [{
+    boardId: BOARD.id,
+    storeId: 'falha',
+    title: 'Placa-Mãe ASUS Prime B760M-A D4',
+    url: 'https://falha.example/produto/1',
+    pixCentavos: 77777,
+    cardCentavos: null,
+    via: 'browser',
+    collectedAt: '2026-12-20T14:00:00.000Z',
+  }];
+  const result = await collectAll({
+    boards: [BOARD],
+    stores: [STORES[2]],
+    settings: { ...SETTINGS, activeStores: ['falha'] },
+    previousOffers: previous,
+    fetchDirect: async () => {
+      throw new Error('direto falhou');
+    },
+    fetchBrowser: async () => {
+      throw new Error('navegador falhou');
+    },
+    now: () => '2026-12-20T15:00:00.000Z',
+  });
+  assert.equal(result.storeStatus.falha.status, 'error');
+  assert.equal(result.offers.length, 1);
+  assert.equal(result.offers[0].pixCentavos, 77777);
+  assert.equal(result.snapshots.length, 0);
+});
+
+test('loja vazia sem erro descarta a oferta anterior', async () => {
+  const previous = [{
+    boardId: BOARD.id,
+    storeId: 'falha',
+    title: 'Placa-Mãe ASUS Prime B760M-A D4',
+    url: 'https://falha.example/produto/1',
+    pixCentavos: 77777,
+    cardCentavos: null,
+    via: 'direct',
+    collectedAt: '2026-12-20T14:00:00.000Z',
+  }];
+  const result = await collectAll({
+    boards: [BOARD],
+    stores: [STORES[2]],
+    settings: { ...SETTINGS, activeStores: ['falha'] },
+    previousOffers: previous,
+    fetchDirect: async () => '',
+    fetchBrowser: async () => {
+      throw new Error('não deve chamar navegador');
+    },
+    now: () => '2026-12-20T15:00:00.000Z',
+  });
+  assert.equal(result.storeStatus.falha.status, 'empty');
+  assert.equal(result.offers.length, 0);
+});
+
 test('Mercado Livre não dispara nenhuma busca de página', async () => {
   let calls = 0;
   const result = await collectAll({

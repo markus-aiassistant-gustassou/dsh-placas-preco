@@ -12,9 +12,9 @@
 | `parseFor` | 47-57 | `store, board, html, url` | Escolhe o tradutor da loja para a página buscada. |
 | `bestOffer` | 63-72 | `offers` | Escolhe a oferta de menor preço entre as encontradas. |
 | `pool` | 79-89 | `items, concurrency, worker` | Executa tarefas com limite de concorrência. |
-| `collectAll` | 102-218 | `options` | Roda a coleta completa e devolve ofertas, estado por loja e registros para o histórico. |
-| `collectAll.note` | 119-122 | `storeId, status` | Registra o estado parcial de uma loja durante a coleta. |
-| `collectAll.recordOffer` | 141-161 | `combo, offer, via` | Grava oferta e registro de histórico de uma combinação. |
+| `collectAll` | 103-236 | `options` | Roda a coleta completa e devolve ofertas, estado por loja e registros para o histórico. |
+| `collectAll.note` | 120-123 | `storeId, status` | Registra o estado parcial de uma loja durante a coleta. |
+| `collectAll.recordOffer` | 143-163 | `combo, offer, via` | Grava oferta e registro de histórico de uma combinação. |
 
 ### `config.js`
 
@@ -32,7 +32,7 @@
 | `findChromium` | 46-73 | `options = {}` | Localiza o binário do Chromium. |
 | `findChromium.versionsOf` | 56-63 | `prefix` | Lista versões instaladas do prefixo em ordem decrescente. |
 | `fetchDirect` | 81-96 | `url, options = {}` | Leitura direta por HTTP. |
-| `fetchBrowser` | 104-142 | `url, options = {}` | Leitura pelo Chromium em modo sem tela, com despejo do DOM final. |
+| `fetchBrowser` | 104-143 | `url, options = {}` | Leitura pelo Chromium em modo sem tela, com despejo do DOM final. |
 
 ### `modelo.js`
 

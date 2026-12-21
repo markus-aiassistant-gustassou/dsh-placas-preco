@@ -9,7 +9,7 @@
 | --- | --- | --- | --- |
 | `readVersion` | 24-30 | none | Lê a versão a cada montagem, para refletir o pacote em disco. |
 | `loadCatalog` | 33-39 | none | Lê o catálogo de placas e lojas. |
-| `apply` | 54-197 | `ctx, applied` | Monta as rotas do painel. |
+| `apply` | 54-198 | `ctx, applied` | Monta as rotas do painel. |
 | `apply.mlFail` | 68-76 | `error` | Traduz erro do Mercado Livre em erro HTTP com mensagem simples. |
 | `apply.mlSaveCredentials` | 78-85 | `input` | Salva credenciais do aplicativo no cofre e devolve o estado. |
 | `apply.mlExchange` | 87-93 | `code, redirectUri` | Troca o código de autorização por token e devolve a conexão. |
@@ -19,5 +19,5 @@
 | `apply.applySettings` | 129-136 | `patch` | Grava o ajuste do painel e devolve as configurações novas. |
 | `apply.getState` | 138-141 | none | Devolve estado salvo junto com catálogo de placas e lojas. |
 | `apply.applyTarget` | 143-149 | `boardId, centavos` | Grava ou limpa o preço alvo de uma placa. |
-| `apply.refresh` | 151-175 | none | Roda a coleta completa e persiste ofertas e histórico. |
+| `apply.refresh` | 151-176 | none | Roda a coleta completa e persiste ofertas e histórico. |
 <!-- agents-index:end -->
