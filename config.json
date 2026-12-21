@@ -108,6 +108,7 @@
       "id": "guerradigital",
       "nome": "Guerra Digital",
       "tipo": "listing",
+      "preferBrowser": true,
       "searchUrlTemplate": "https://www.guerradigital.com.br/search/?q={q}"
     },
     {
@@ -138,6 +139,7 @@
       "id": "alligatorshop",
       "nome": "Alligator Shop",
       "tipo": "listing",
+      "preferBrowser": true,
       "searchUrlTemplate": "https://www.alligatorshop.com.br/produtos?q={q}"
     },
     {

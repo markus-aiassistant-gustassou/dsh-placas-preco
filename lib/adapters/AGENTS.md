@@ -21,10 +21,11 @@
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `decodeEntities` | 20-32 | `value` | Decodifica as entidades HTML mais comuns nos títulos e preços. |
-| `htmlToText` | 39-45 | `html` | Remove scripts e estilos e transforma o HTML em texto corrido. |
-| `parseCardPrices` | 52-80 | `text` | Classifica os preços de um cartão em Pix e cartão. |
-| `truncateBeforeNextCard` | 87-92 | `text, from` | Corta o texto do cartão antes do título do cartão seguinte. |
-| `parseListingHtml` | 101-149 | `html, board, baseUrl` | Extrai ofertas de uma página de busca renderizada. |
+| `removeHiddenElements` | 42-53 | `html` | Remove elementos escondidos com display none inline. |
+| `htmlToText` | 60-66 | `html` | Remove scripts e estilos e transforma o HTML em texto corrido. |
+| `parseCardPrices` | 73-101 | `text` | Classifica os preços de um cartão em Pix e cartão. |
+| `truncateBeforeNextCard` | 108-113 | `text, from` | Corta o texto do cartão antes do título do cartão seguinte. |
+| `parseListingHtml` | 122-179 | `html, board, baseUrl` | Extrai ofertas de uma página de busca renderizada. |
 
 ### `mercadolivre.js`
 

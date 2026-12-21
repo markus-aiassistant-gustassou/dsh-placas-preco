@@ -12,9 +12,9 @@
 | `parseFor` | 44-53 | `store, board, html, url` | Escolhe o tradutor da loja para a página buscada. |
 | `bestOffer` | 59-68 | `offers` | Escolhe a oferta de menor preço entre as encontradas. |
 | `pool` | 75-85 | `items, concurrency, worker` | Executa tarefas com limite de concorrência. |
-| `collectAll` | 98-212 | `options` | Roda a coleta completa e devolve ofertas, estado por loja e registros para o histórico. |
+| `collectAll` | 98-214 | `options` | Roda a coleta completa e devolve ofertas, estado por loja e registros para o histórico. |
 | `collectAll.note` | 115-118 | `storeId, status` | Registra o estado parcial de uma loja durante a coleta. |
-| `collectAll.recordOffer` | 134-154 | `combo, offer, via` | Grava oferta e registro de histórico de uma combinação. |
+| `collectAll.recordOffer` | 137-157 | `combo, offer, via` | Grava oferta e registro de histórico de uma combinação. |
 
 ### `config.js`
 

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { parseKabumProductHtml, parseKabumSearchHtml } from '../lib/adapters/kabum.js';
-import { parseCardPrices, parseListingHtml } from '../lib/adapters/listing.js';
+import { htmlToText, parseCardPrices, parseListingHtml } from '../lib/adapters/listing.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixture = (name) => readFileSync(join(here, 'fixtures', name), 'utf8');
@@ -29,12 +29,28 @@ const AYW = {
   excludeTokens: ['ddr5'],
 };
 
-test('cartão da Guerra Digital rende Pix e cartão', () => {
+test('cartão da Guerra Digital rende Pix escondendo o selo oculto de estoque', () => {
   const offers = parseListingHtml(fixture('guerra-busca.html'), PRIME, 'https://www.guerradigital.com.br/');
   assert.ok(offers.length >= 1);
   assert.equal(offers[0].pixCentavos, 85914);
   assert.equal(offers[0].cardCentavos, 99900);
   assert.match(offers[0].title, /B760M-A D4/i);
+});
+
+const B660_TUF = {
+  id: 'asus-tuf-b660m-plus-d4',
+  matchSequence: ['b660m', 'plus'],
+  includeAny: [['d4'], ['ddr4']],
+  excludeTokens: ['ddr5'],
+};
+
+test('cartão com selo visível de esgotado na Guerra não vira oferta', () => {
+  const offers = parseListingHtml(fixture('guerra-b660-esgotado.html'), B660_TUF, 'https://www.guerradigital.com.br/');
+  assert.deepEqual(offers, []);
+});
+
+test('htmlToText remove elemento com display none', () => {
+  assert.equal(htmlToText('<div style="display:none;">Esgotado</div><span>Placa B760M</span>'), 'Placa B760M');
 });
 
 test('fatias da Pichau com modelo DDR5 não viram oferta da placa D4', () => {

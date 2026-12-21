@@ -61,6 +61,25 @@ test('403 na leitura direta cai para o navegador e coleta o preço', async () =>
   assert.ok(browserCalls >= 2);
 });
 
+test('loja com preferBrowser vai direto ao navegador sem leitura direta', async () => {
+  let directCalls = 0;
+  const stores = [{ ...STORES[0], preferBrowser: true }];
+  const result = await collectAll({
+    boards: [BOARD],
+    stores,
+    settings: SETTINGS,
+    fetchDirect: async () => {
+      directCalls += 1;
+      return guerraHtml;
+    },
+    fetchBrowser: async () => guerraHtml,
+    now: () => '2026-12-20T15:00:00.000Z',
+  });
+  assert.equal(directCalls, 0);
+  assert.equal(result.offers[0].via, 'browser');
+  assert.equal(result.offers[0].pixCentavos, 85914);
+});
+
 test('resposta direta com sucesso não chama o navegador', async () => {
   let browserCalls = 0;
   const result = await collectAll({
