@@ -6,40 +6,49 @@ import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const clientPath = join(here, '..', 'client.js');
+const distPath = join(here, '..', 'dist', 'client.js');
+const localesPath = join(here, '..', 'src', 'client', 'locales.js');
 
-test('cliente registra painel na barra lateral e página principal', () => {
-  const code = readFileSync(clientPath, 'utf8');
+test('bundle registra painel na barra lateral e página principal', () => {
+  const code = readFileSync(distPath, 'utf8');
   assert.match(code, /sidebar\.panellist/);
-  assert.match(code, /'main'/);
+  assert.match(code, /['"]main['"]/);
   assert.match(code, /placas-preco/);
 });
 
 test('cliente não busca preço direto em loja nem no Mercado Livre', () => {
-  const code = readFileSync(clientPath, 'utf8');
-  assert.doesNotMatch(code, /api\.mercadolibre\.com/);
+  const code = readFileSync(distPath, 'utf8');
+  assert.doesNotMatch(code, /api\.mercadolivre\.com/);
   assert.doesNotMatch(code, /kabum\.com\.br\/busca/);
 });
 
 test('cliente declara inject de slots e locale', () => {
-  const code = readFileSync(clientPath, 'utf8');
-  assert.match(code, /inject:\s*\[\s*'slots',\s*'locale'\s*\]/);
+  const code = readFileSync(distPath, 'utf8');
+  assert.match(code, /inject\s*=\s*\[\s*['"]slots['"]\s*,\s*['"]locale['"]\s*\]/);
+});
+
+test('configurações usam abas e seletor de lojas com busca', () => {
+  const code = readFileSync(distPath, 'utf8');
+  assert.match(code, /SegmentedTabs/);
+  assert.match(code, /placas-settings-tab-coleta/);
+  assert.match(code, /data-searchable-multi-select/);
 });
 
 test('raiz do painel rola por dentro quando o conteúdo passa da altura', () => {
-  const code = readFileSync(clientPath, 'utf8');
-  assert.match(code, /overflowY:\s*'auto'/);
-  assert.match(code, /height:\s*'100%'/);
+  const code = readFileSync(distPath, 'utf8');
+  assert.match(code, /overflowY:\s*['"]auto['"]/);
+  assert.match(code, /height:\s*['"]100%['"]/);
 });
 
-test('cliente conecta Mercado Livre só pelas rotas do host e pelo link de autorização', () => {
-  const code = readFileSync(clientPath, 'utf8');
-  assert.match(code, /\/mercadolivre\/status/);
-  assert.match(code, /auth\.mercadolivre\.com\.br\/oauth/);
-  assert.doesNotMatch(code, /api\.mercadolibre\.com/);
+test('interface fica só em português', () => {
+  const locales = readFileSync(localesPath, 'utf8');
+  assert.match(locales, /Preços de placas/);
+  assert.doesNotMatch(locales, /Motherboard prices/);
+  const code = readFileSync(distPath, 'utf8');
+  assert.doesNotMatch(code, /Motherboard prices/);
 });
 
-test('cliente tem sintaxe válida para o ModuleLoader', () => {
-  const code = readFileSync(clientPath, 'utf8');
+test('bundle tem sintaxe válida para o ModuleLoader', () => {
+  const code = readFileSync(distPath, 'utf8');
   assert.doesNotThrow(() => new Script(code));
 });

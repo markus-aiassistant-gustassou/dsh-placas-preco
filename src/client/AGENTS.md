@@ -1,0 +1,70 @@
+# client
+
+<!-- agents-index:begin -->
+## Index
+
+### `api.js`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `endpoint` | 8-10 | `path` | Monta o endereço das rotas do host a partir da base do documento. |
+| `api` | 17-38 | `path, options = {}` | Chama as rotas do host e converte erro HTTP em exceção com a mensagem do servidor. |
+| `formatBRL` | 41-44 | `cents` | Formata centavos como moeda brasileira para exibição. |
+| `centsToInput` | 47-49 | `cents` | Formata centavos como texto editável no campo de alvo. |
+| `inputToCents` | 56-64 | `value` | Converte o texto digitado em centavos. |
+| `inputValue` | 70-73 | `event` | Extrai o texto de um evento de campo de entrada. |
+
+### `board-card.js`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `BoardCard` | 21-88 | `board, summary, actions` | Desenha o cartão de uma placa com preço, alvo e oferta. |
+
+### `entry.js`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `apply` | 24-45 | `ctx` | Registra dicionário e componentes nos slots do host. |
+
+### `i18n.js`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `translate` | 7-7 | `key` | Tradutor ativo ligado pelo entry do cliente. |
+| `setTranslate` | 10-12 | `fn` | Liga o tradutor do host ao módulo. |
+| `t` | 15-17 | `key` | Traduz a chave no idioma ativo do host. |
+
+### `panel.js`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `PanelIcon` | 22-30 | none | Desenha o ícone da placa mãe usado na barra lateral. |
+| `openSettings` | 33-52 | `ctx` | Rota para as configurações do pacote, sem lançar quando indisponível. |
+| `openSettings.step` | 39-46 | none | Procura a raiz de configurações na página e rola até ela. |
+| `Panel` | 55-270 | `props` | Página do painel com cartões por placa e estado das lojas. |
+
+### `searchable-multi-select.js`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `filterOptions` | 18-22 | `options, query` | Filtra opções por trecho de texto sem diferenciar acentos. |
+| `normalize` | 24-29 | `value` | Normaliza texto para comparação sem acentos e em minúsculas. |
+| `createSearchableMultiSelect` | 31-158 | `{ React, Input, Checkbox, Button }` | Cria o componente de seleção múltipla com busca. |
+| `createSearchableMultiSelect.SearchableMultiSelect` | 34-155 | `{ label, values, options, onChange, summary, placeholder, searchLabel, emptyMessage, clearLabel, disabled = false, }` | Campo de seleção múltipla com painel de busca e opções marcáveis. |
+| `createSearchableMultiSelect.SearchableMultiSelect.close` | 54-57 | none | Fecha o painel e limpa a busca. |
+| `createSearchableMultiSelect.SearchableMultiSelect.onPointerDown` | 61-65 | `event` | Fecha o painel ao clicar fora do campo. |
+| `createSearchableMultiSelect.SearchableMultiSelect.onKeyDown` | 66-68 | `event` | Fecha o painel ao apertar Escape. |
+| `createSearchableMultiSelect.SearchableMultiSelect.toggle` | 78-83 | `optionValue` | Marca ou desmarca uma opção da lista. |
+
+### `settings.js`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `Field` | 32-38 | `label, hint, control` | Campo rotulado com ajuda opcional abaixo do controle. |
+| `BundleSettings` | 41-257 | `props` | Formulário de configurações do pacote. |
+| `BundleSettings.panelFor` | 142-149 | `content` | Monta o painel de conteúdo da aba ativa com papel e rótulos. |
+| `BundleSettings.coletaPanel` | 151-171 | none | Monta os campos da aba Coleta. |
+| `BundleSettings.opcoesPanel` | 173-184 | none | Monta a subseção do interruptor na aba Opções. |
+| `BundleSettings.lojasPanel` | 186-204 | none | Monta o seletor múltiplo de lojas ativas. |
+| `BundleSettings.mercadoPanel` | 206-225 | none | Monta a seção do Mercado Livre na aba própria. |
+<!-- agents-index:end -->

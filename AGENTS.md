@@ -3,26 +3,6 @@
 <!-- agents-index:begin -->
 ## Index
 
-### `client.js`
-
-| Function | Lines | Parameters | Description |
-| --- | --- | --- | --- |
-| `translate` | 33-33 | `key` | Tradutor ativo ligado pelo apply do cliente. |
-| `t` | 287-289 | `key` | Atalho para o tradutor ativo. |
-| `endpoint` | 292-294 | `path` | Monta o endereço das rotas do host a partir da base do documento. |
-| `api` | 300-321 | `path, options = {}` | Chama as rotas do host e converte erro HTTP em exceção com a mensagem do servidor. |
-| `formatBRL` | 324-327 | `cents` | Formata centavos como moeda brasileira para exibição. |
-| `centsToInput` | 330-332 | `cents` | Formata centavos como texto editável no campo de alvo. |
-| `inputToCents` | 339-347 | `value` | Converte o texto digitado em centavos. |
-| `inputValue` | 353-356 | `event` | Extrai o texto de um evento de campo de entrada. |
-| `openSettings` | 359-378 | `ctx` | Rota de configurações do pacote, sem lançar quando indisponível. |
-| `openSettings.step` | 365-372 | none | Procura a raiz de configurações na página e rola até ela. |
-| `PanelIcon` | 380-388 | none | Desenha o ícone da placa mãe usado na barra lateral. |
-| `BoardCard` | 395-462 | `board, summary, actions` | Desenha o cartão de uma placa com preço, alvo e oferta. |
-| `Panel` | 464-679 | `props` | Página principal do painel de preços. |
-| `Field` | 681-687 | `label, hint, control` | Campo rotulado da página de configurações. |
-| `BundleSettings` | 689-845 | `props` | Formulário de configurações do pacote. |
-
 ### `index.js`
 
 | Function | Lines | Parameters | Description |

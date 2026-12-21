@@ -1,7 +1,0 @@
-{
-  "meta": {
-    "title": "主板价格",
-    "description": "跟踪巴西主要商店中拥有 4 个 DDR4 插槽的 LGA 1700 主板价格，带目标价、历史记录与侧栏面板。先直接读取，商店返回 403 时改用 Chromium。Mercado Livre 通过用户创建的开发者应用经官方 API 连接。",
-    "detail": "docs/DETAIL.md"
-  }
-}

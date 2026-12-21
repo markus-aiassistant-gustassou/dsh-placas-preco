@@ -7,7 +7,7 @@
   "main": "index.js",
   "exports": {
     ".": "./index.js",
-    "./client": "./client.js",
+    "./client": "./dist/client.js",
     "./icon": "./icon.svg",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
@@ -20,18 +20,25 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/schemastery": "*"
+    "@deepseek-ai/schemastery": "*",
+    "react": "*"
   },
   "engines": {
     "dsh": "^0.3.0-rc.4",
     "node": ">=22"
   },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
   "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "check": "node scripts/build-client.mjs --check",
+    "pretest": "npm run build",
     "test": "node --test test/*.test.mjs"
   },
   "files": [
     "index.js",
-    "client.js",
+    "dist",
     "lib",
     "config.json",
     "locale/*.json",
