@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { findChromium } from '../lib/fetch-page.js';
+import { fetchBrowser, findChromium } from '../lib/fetch-page.js';
 
 test('caminho configurado tem prioridade', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'placas-chrome-'));
@@ -29,6 +29,20 @@ test('sem caminho configurado escolhe o Chromium mais novo do cache', async () =
     const found = findChromium({ configuredPath: '', cacheDir });
     assert.ok(found);
     assert.match(found, /chromium-1255/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('fetchBrowser usa --disable-dev-shm-usage no lançamento', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'placas-chrome-'));
+  try {
+    const fake = join(dir, 'chrome-falso');
+    const script = '#!/bin/sh\necho "$@"\necho ' + 'x'.repeat(220) + '\n';
+    await writeFile(fake, script, { mode: 0o755 });
+    const html = await fetchBrowser('https://loja.exemplo.test/busca?q=placa', { chromiumPath: fake });
+    assert.match(html, /--disable-dev-shm-usage/);
+    assert.match(html, /--dump-dom/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
