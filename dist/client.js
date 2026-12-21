@@ -84,6 +84,14 @@ var pt = {
   targetSaved: "Pre\xE7o alvo salvo.",
   targetCleared: "Pre\xE7o alvo limpo.",
   belowTarget: "Abaixo do alvo",
+  showOffers: "Todas as ofertas",
+  hideOffers: "Esconder ofertas",
+  allOffers: "Todas as ofertas da placa",
+  bestOffer: "menor pre\xE7o",
+  historyTitle: "Hist\xF3rico do menor pre\xE7o",
+  historyLowest: "Menor no per\xEDodo",
+  variationLabel: "Varia\xE7\xE3o desde o dia anterior",
+  noVariation: "sem varia\xE7\xE3o desde o dia anterior",
   storeStates: "Estado das lojas",
   statusOk: "Pre\xE7os coletados",
   statusBlocked: "Bloqueada",
@@ -186,6 +194,54 @@ function inputToCents(value) {
   }
   return void 0;
 }
+function effectivePrice(offer) {
+  if (!offer || typeof offer !== "object") return null;
+  if (Number.isFinite(offer.pixCentavos)) return offer.pixCentavos;
+  if (Number.isFinite(offer.cardCentavos)) return offer.cardCentavos;
+  return null;
+}
+function offersForBoard(offers, boardId) {
+  if (!Array.isArray(offers)) return [];
+  return offers.filter((offer) => offer && offer.boardId === boardId).sort((a, b) => {
+    const priceA = effectivePrice(a);
+    const priceB = effectivePrice(b);
+    if (priceA !== null && priceB !== null) return priceA - priceB;
+    if (priceA !== null) return -1;
+    if (priceB !== null) return 1;
+    return 0;
+  });
+}
+function dailyLowestSeries(history, boardId, days = 30) {
+  if (!Array.isArray(history)) return [];
+  const limit = Number.isFinite(days) && days > 0 ? Math.floor(days) : 30;
+  const dayFormat = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  });
+  const byDay = /* @__PURE__ */ new Map();
+  for (const item of history) {
+    if (!item || item.boardId !== boardId) continue;
+    if (!Number.isFinite(item.pixCentavos) || item.pixCentavos <= 0) continue;
+    const date = new Date(item.at);
+    if (Number.isNaN(date.getTime())) continue;
+    const day = dayFormat.format(date);
+    const current = byDay.get(day);
+    if (current === void 0 || item.pixCentavos < current) byDay.set(day, item.pixCentavos);
+  }
+  const entries = [...byDay.entries()].sort(([dayA], [dayB]) => dayA < dayB ? -1 : dayA > dayB ? 1 : 0).slice(-limit);
+  return entries.map(([day, cents], index) => {
+    if (index === 0) return { day, cents, deltaCents: null, deltaPercent: null };
+    const previous = entries[index - 1][1];
+    return {
+      day,
+      cents,
+      deltaCents: cents - previous,
+      deltaPercent: (cents - previous) / previous * 100
+    };
+  });
+}
 function inputValue(event) {
   if (typeof event === "string") return event;
   return event?.target?.value ?? "";
@@ -195,8 +251,37 @@ function inputValue(event) {
 var import_react = __toESM(require("react"), 1);
 var import_client = require("@deepseek-ai/dsh-client-ui-primitives/client");
 var h = import_react.default.createElement;
+function formatCollectedAt(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(date);
+}
+function formatSeriesDay(day) {
+  return `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(2, 4)}`;
+}
+function formatPercent(value) {
+  const text = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
+  return `${text}%`;
+}
+function sparklinePoints(series) {
+  const values = series.map((point) => point.cents);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  return series.map((point, index) => {
+    const x = series.length > 1 ? index / (series.length - 1) * 100 : 50;
+    const y = max === min ? 16 : 28 - (point.cents - min) / (max - min) * 24;
+    return `${Number(x.toFixed(1))},${Number(y.toFixed(1))}`;
+  }).join(" ");
+}
 function BoardCard(board, summary, actions) {
-  const { best, target, draft, msg, storesById } = summary;
+  const { best, target, draft, msg, storesById, boardOffers = [], series = [], expanded = false } = summary;
   const bestStore = best ? storesById.get(best.storeId) : void 0;
   const bestPrice = best ? best.pixCentavos ?? best.cardCentavos : null;
   const below = target !== null && bestPrice !== null && bestPrice < target;
@@ -239,6 +324,99 @@ function BoardCard(board, summary, actions) {
   }
   if (summary.lowestSeen !== null) {
     children.push(h("div", { key: "lowest", style: { fontSize: 12, color: "var(--dsw-alias-label-secondary)", marginTop: 6 } }, `${t("lowestSeen")}: ${formatBRL(summary.lowestSeen)}`));
+  }
+  const offersRegionId = `placas-offers-${board.id}`;
+  if (boardOffers.length > 0) {
+    children.push(
+      h(
+        "div",
+        { key: "offersToggle", style: { display: "flex", alignItems: "center", gap: 8, marginTop: 10 } },
+        h(import_client.Button, {
+          variant: "ghost",
+          "aria-expanded": expanded,
+          "aria-controls": offersRegionId,
+          onClick: () => actions.onToggleOffer(board.id)
+        }, expanded ? t("hideOffers") : t("showOffers")),
+        h("span", { style: { fontSize: 12, color: "var(--dsw-alias-label-secondary)" } }, String(boardOffers.length))
+      )
+    );
+    if (expanded) {
+      const rows = boardOffers.map((offer, index) => {
+        const store = storesById.get(offer.storeId);
+        const price = offer.pixCentavos ?? offer.cardCentavos;
+        const storeLabel = [
+          store ? store.nome : offer.storeId,
+          offer.sellerName && offer.sellerName !== (store ? store.nome : "") ? offer.sellerName : "",
+          offer.via === "browser" ? t("viaBrowser") : offer.via === "api" ? t("viaApi") : t("viaDirect")
+        ].filter(Boolean).join(" \xB7 ");
+        const dateLabel = formatCollectedAt(offer.collectedAt);
+        return h(
+          "div",
+          {
+            key: `${offer.storeId}-${index}`,
+            style: {
+              display: "flex",
+              justifyContent: "space-between",
+              gap: 8,
+              flexWrap: "wrap",
+              padding: "6px 0",
+              borderTop: index > 0 ? "1px solid var(--dsw-alias-border-l1)" : void 0
+            }
+          },
+          h(
+            "div",
+            null,
+            h("div", { style: { fontSize: 13 } }, storeLabel),
+            dateLabel ? h("div", { style: { fontSize: 12, color: "var(--dsw-alias-label-secondary)" } }, dateLabel) : null
+          ),
+          h(
+            "div",
+            { style: { textAlign: "right" } },
+            h(
+              "div",
+              { style: { fontSize: 13 } },
+              h(
+                "span",
+                { style: { color: "var(--dsw-alias-label-secondary)", fontSize: 12, marginRight: 6 } },
+                offer.pixCentavos !== null && offer.pixCentavos !== void 0 ? t("pixPrice") : t("cardPrice")
+              ),
+              h("strong", { style: { fontWeight: 700 } }, formatBRL(price)),
+              index === 0 ? h("span", { style: { color: "var(--dsw-alias-state-business-primary)", fontWeight: 700, fontSize: 12, marginLeft: 6 } }, t("bestOffer")) : null
+            ),
+            offer.url ? h("a", { href: offer.url, target: "_blank", rel: "noreferrer", style: { fontSize: 12 } }, t("viewOffer")) : null
+          )
+        );
+      });
+      children.push(h("section", { key: "offersRegion", id: offersRegionId, "aria-label": t("allOffers"), style: { marginTop: 4 } }, rows));
+    }
+  }
+  if (series.length >= 2) {
+    const lowestPoint = series.reduce((acc, point) => point.cents < acc.cents ? point : acc, series[0]);
+    const last = series[series.length - 1];
+    const variation = last.deltaCents === null || last.deltaCents === 0 ? t("noVariation") : `${t("variationLabel")}: ${last.deltaCents > 0 ? "+" : "-"}${formatBRL(Math.abs(last.deltaCents))} (${formatPercent(Math.abs(last.deltaPercent ?? 0))})`;
+    children.push(
+      h(
+        "div",
+        { key: "history", style: { marginTop: 10 } },
+        h("div", { style: { fontSize: 12, color: "var(--dsw-alias-label-secondary)" } }, t("historyTitle")),
+        h("svg", {
+          viewBox: "0 0 100 32",
+          preserveAspectRatio: "none",
+          "aria-hidden": true,
+          style: { display: "block", width: "100%", height: 48, marginTop: 6 }
+        }, h("polyline", {
+          points: sparklinePoints(series),
+          fill: "none",
+          stroke: "var(--dsw-alias-state-business-primary)",
+          strokeWidth: 1.5
+        })),
+        h(
+          "div",
+          { style: { fontSize: 12, color: "var(--dsw-alias-label-secondary)", marginTop: 4 } },
+          `${t("historyLowest")}: ${formatBRL(lowestPoint.cents)} (${formatSeriesDay(lowestPoint.day)}) \xB7 ${variation}`
+        )
+      )
+    );
   }
   children.push(
     h(
@@ -321,6 +499,7 @@ function Panel(props) {
   const [query, setQuery] = useState("");
   const [drafts, setDrafts] = useState({});
   const [messages, setMessages] = useState({});
+  const [expanded, setExpanded] = useState({});
   const [settingsMsg, setSettingsMsg] = useState("");
   const load = useCallback(async () => {
     try {
@@ -403,6 +582,9 @@ function Panel(props) {
         draft: drafts[board.id] ?? "",
         msg: messages[board.id] ?? null,
         lowestSeen: lowestByBoard.get(board.id) ?? null,
+        boardOffers: offersForBoard(data.offers ?? [], board.id),
+        series: dailyLowestSeries(data.history ?? [], board.id, 30),
+        expanded: Boolean(expanded[board.id]),
         storesById,
         price: best ? best.pixCentavos ?? best.cardCentavos : null
       };
@@ -412,7 +594,7 @@ function Panel(props) {
       if (b.price !== null) return 1;
       return a.board.nome.localeCompare(b.board.nome);
     });
-  }, [data, drafts, messages, query]);
+  }, [data, drafts, messages, expanded, query]);
   const headerActions = h2(
     "div",
     { style: { display: "flex", alignItems: "center", gap: 8, flexShrink: 0 } },
@@ -492,6 +674,7 @@ function Panel(props) {
     for (const summary of summaries) {
       children.push(BoardCard(summary.board, summary, {
         saving: savingTarget,
+        onToggleOffer: (boardId) => setExpanded((current) => ({ ...current, [boardId]: !current[boardId] })),
         onDraft: (boardId, value) => setDrafts((current) => ({ ...current, [boardId]: value })),
         onSave: (boardId) => void saveTarget(boardId, false),
         onClear: (boardId) => void saveTarget(boardId, true)

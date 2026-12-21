@@ -9,7 +9,7 @@
 import React from 'react';
 import { Button, IconRefreshOutlineRegular, IconSettingsOutlineRegular, Input, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client';
 
-import { api, centsToInput, inputToCents, inputValue } from './api.js';
+import { api, centsToInput, dailyLowestSeries, inputToCents, inputValue, offersForBoard } from './api.js';
 import { BoardCard } from './board-card.js';
 import { PACKAGE_NAME } from './constants.js';
 import { t } from './i18n.js';
@@ -61,6 +61,7 @@ export function Panel(props) {
   const [query, setQuery] = useState('');
   const [drafts, setDrafts] = useState({});
   const [messages, setMessages] = useState({});
+  const [expanded, setExpanded] = useState({});
   const [settingsMsg, setSettingsMsg] = useState('');
 
   const load = useCallback(async () => {
@@ -150,6 +151,9 @@ export function Panel(props) {
           draft: drafts[board.id] ?? '',
           msg: messages[board.id] ?? null,
           lowestSeen: lowestByBoard.get(board.id) ?? null,
+          boardOffers: offersForBoard(data.offers ?? [], board.id),
+          series: dailyLowestSeries(data.history ?? [], board.id, 30),
+          expanded: Boolean(expanded[board.id]),
           storesById,
           price: best ? best.pixCentavos ?? best.cardCentavos : null,
         };
@@ -160,7 +164,7 @@ export function Panel(props) {
         if (b.price !== null) return 1;
         return a.board.nome.localeCompare(b.board.nome);
       });
-  }, [data, drafts, messages, query]);
+  }, [data, drafts, messages, expanded, query]);
 
   const headerActions = h(
     'div',
@@ -230,6 +234,7 @@ export function Panel(props) {
     for (const summary of summaries) {
       children.push(BoardCard(summary.board, summary, {
         saving: savingTarget,
+        onToggleOffer: (boardId) => setExpanded((current) => ({ ...current, [boardId]: !current[boardId] })),
         onDraft: (boardId, value) => setDrafts((current) => ({ ...current, [boardId]: value })),
         onSave: (boardId) => void saveTarget(boardId, false),
         onClear: (boardId) => void saveTarget(boardId, true),

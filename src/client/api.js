@@ -69,6 +69,78 @@ export function inputToCents(value) {
   return undefined;
 }
 
+/** Preço efetivo em centavos de uma oferta, Pix com reserva no cartão. @param {unknown} offer @returns {number|null} */
+function effectivePrice(offer) {
+  if (!offer || typeof offer !== 'object') return null;
+  if (Number.isFinite(offer.pixCentavos)) return offer.pixCentavos;
+  if (Number.isFinite(offer.cardCentavos)) return offer.cardCentavos;
+  return null;
+}
+
+/**
+ * Ofertas de uma placa ordenadas do menor para o maior preço efetivo.
+ * Empate mantém a ordem gravada na coleta; oferta sem preço vai ao fim.
+ * @param {unknown} offers
+ * @param {string} boardId
+ * @returns {object[]}
+ */
+export function offersForBoard(offers, boardId) {
+  if (!Array.isArray(offers)) return [];
+  return offers
+    .filter((offer) => offer && offer.boardId === boardId)
+    .sort((a, b) => {
+      const priceA = effectivePrice(a);
+      const priceB = effectivePrice(b);
+      if (priceA !== null && priceB !== null) return priceA - priceB;
+      if (priceA !== null) return -1;
+      if (priceB !== null) return 1;
+      return 0;
+    });
+}
+
+/**
+ * Menor preço da placa por dia, no fuso de São Paulo, dos dias mais
+ * recentes para trás até o limite pedido. Cada ponto traz a variação
+ * em centavos e em percentual contra o dia anterior da série.
+ * @param {unknown} history
+ * @param {string} boardId
+ * @param {number} [days]
+ * @returns {{ day: string, cents: number, deltaCents: number|null, deltaPercent: number|null }[]}
+ */
+export function dailyLowestSeries(history, boardId, days = 30) {
+  if (!Array.isArray(history)) return [];
+  const limit = Number.isFinite(days) && days > 0 ? Math.floor(days) : 30;
+  const dayFormat = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const byDay = new Map();
+  for (const item of history) {
+    if (!item || item.boardId !== boardId) continue;
+    if (!Number.isFinite(item.pixCentavos) || item.pixCentavos <= 0) continue;
+    const date = new Date(item.at);
+    if (Number.isNaN(date.getTime())) continue;
+    const day = dayFormat.format(date);
+    const current = byDay.get(day);
+    if (current === undefined || item.pixCentavos < current) byDay.set(day, item.pixCentavos);
+  }
+  const entries = [...byDay.entries()]
+    .sort(([dayA], [dayB]) => (dayA < dayB ? -1 : dayA > dayB ? 1 : 0))
+    .slice(-limit);
+  return entries.map(([day, cents], index) => {
+    if (index === 0) return { day, cents, deltaCents: null, deltaPercent: null };
+    const previous = entries[index - 1][1];
+    return {
+      day,
+      cents,
+      deltaCents: cents - previous,
+      deltaPercent: ((cents - previous) / previous) * 100,
+    };
+  });
+}
+
 /**
  * @param {unknown} event
  * @returns {string}

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 
-import { inputToCents } from '../src/client/api.js';
+import { dailyLowestSeries, inputToCents, offersForBoard } from '../src/client/api.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -75,4 +75,54 @@ test('salvar preço alvo não fica desativado durante a coleta', () => {
   const code = readFileSync(distPath, 'utf8');
   assert.doesNotMatch(code, /onClick:\s*\(\)\s*=>\s*actions\.onSave\(board\.id\),\s*disabled:\s*actions\.busy/);
   assert.match(code, /disabled:\s*actions\.saving/);
+});
+
+test('ofertas da placa ordenam pelo preço efetivo e isolam a placa', () => {
+  const offers = [
+    { boardId: 'outra', pixCentavos: 10000, cardCentavos: null },
+    { boardId: 'placa', pixCentavos: null, cardCentavos: 90000 },
+    { boardId: 'placa', pixCentavos: 80000, cardCentavos: 95000 },
+    { boardId: 'placa', pixCentavos: null, cardCentavos: null },
+    { boardId: 'placa', pixCentavos: 85000, cardCentavos: null },
+  ];
+  const sorted = offersForBoard(offers, 'placa');
+  assert.deepEqual(sorted.map((offer) => offer.pixCentavos ?? offer.cardCentavos), [80000, 85000, 90000, null]);
+});
+
+test('série diária fica com o menor preço do dia e calcula a variação', () => {
+  const history = [
+    { boardId: 'placa', pixCentavos: 100000, at: '2026-12-20T15:00:00.000Z' },
+    { boardId: 'placa', pixCentavos: 95000, at: '2026-12-20T18:00:00.000Z' },
+    { boardId: 'outra', pixCentavos: 50000, at: '2026-12-20T19:00:00.000Z' },
+    { boardId: 'placa', pixCentavos: 90000, at: '2026-12-21T15:00:00.000Z' },
+    { boardId: 'placa', pixCentavos: 99000, at: '2026-12-21T16:00:00.000Z' },
+  ];
+  const series = dailyLowestSeries(history, 'placa', 30);
+  assert.equal(series.length, 2);
+  assert.equal(series[0].cents, 95000);
+  assert.equal(series[0].deltaCents, null);
+  assert.equal(series[1].cents, 90000);
+  assert.equal(series[1].deltaCents, -5000);
+  assert.ok(Math.abs(series[1].deltaPercent - (-5.263157894736842)) < 1e-9);
+});
+
+test('série diária respeita o limite de dias e devolve vazio sem histórico', () => {
+  const history = Array.from({ length: 40 }, (_item, index) => ({
+    boardId: 'placa',
+    pixCentavos: 90000 + index,
+    at: new Date(Date.UTC(2026, 0, index + 1, 15)).toISOString(),
+  }));
+  const series = dailyLowestSeries(history, 'placa');
+  assert.equal(series.length, 30);
+  assert.equal(series[0].cents, 90010);
+  assert.deepEqual(dailyLowestSeries([], 'placa'), []);
+  assert.deepEqual(dailyLowestSeries(null, 'placa'), []);
+});
+
+test('cartão tem menu de ofertas e gráfico de histórico no bundle', () => {
+  const code = readFileSync(distPath, 'utf8');
+  assert.match(code, /aria-expanded/);
+  assert.match(code, /polyline/);
+  assert.match(code, /allOffers/);
+  assert.match(code, /showOffers/);
 });
