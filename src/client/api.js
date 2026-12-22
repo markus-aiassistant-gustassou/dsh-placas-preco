@@ -48,6 +48,20 @@ export function centsToInput(cents) {
   return new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
 }
 
+/** Formata a data e a hora da coleta em pt-BR, ou vazio quando inválida. @param {unknown} iso @returns {string} */
+export function formatCollectedAt(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
 /**
  * Converte o texto digitado em centavos. Vazio limpa o alvo.
  * @param {string} value

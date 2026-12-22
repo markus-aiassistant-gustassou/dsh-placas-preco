@@ -12,9 +12,10 @@
 | `parseFor` | 47-57 | `store, board, html, url` | Escolhe o tradutor da loja para a página buscada. |
 | `bestOffer` | 63-72 | `offers` | Escolhe a oferta de menor preço entre as encontradas. |
 | `pool` | 79-89 | `items, concurrency, worker` | Executa tarefas com limite de concorrência. |
-| `collectAll` | 103-236 | `options` | Roda a coleta completa e devolve ofertas, estado por loja e registros para o histórico. |
-| `collectAll.note` | 120-123 | `storeId, status` | Registra o estado parcial de uma loja durante a coleta. |
-| `collectAll.recordOffer` | 143-163 | `combo, offer, via` | Grava oferta e registro de histórico de uma combinação. |
+| `failureReason` | 96-107 | `error` | Classifica a falha de uma leitura em um rótulo curto para o painel. |
+| `collectAll` | 121-266 | `options` | Roda a coleta completa e devolve ofertas, estado por loja e registros para o histórico. |
+| `collectAll.note` | 140-144 | `storeId, status, reason` | Registra o estado parcial de uma loja durante a coleta. |
+| `collectAll.recordOffer` | 164-184 | `combo, offer, via` | Grava oferta e registro de histórico de uma combinação. |
 
 ### `config.js`
 
@@ -32,7 +33,7 @@
 | `findChromium` | 46-73 | `options = {}` | Localiza o binário do Chromium. |
 | `findChromium.versionsOf` | 56-63 | `prefix` | Lista versões instaladas do prefixo em ordem decrescente. |
 | `fetchDirect` | 81-96 | `url, options = {}` | Leitura direta por HTTP. |
-| `fetchBrowser` | 104-143 | `url, options = {}` | Leitura pelo Chromium em modo sem tela, com despejo do DOM final. |
+| `fetchBrowser` | 104-147 | `url, options = {}` | Leitura pelo Chromium em modo sem tela, com despejo do DOM final. |
 
 ### `modelo.js`
 
@@ -57,8 +58,8 @@
 | `requireMethod` | 108-113 | `req, res, method` | Confere o método e responde 405 quando não bate. |
 | `readJson` | 121-136 | `req, limit = 65536` | Lê um corpo JSON com limite. |
 | `failFromError` | 143-147 | `res, error, deps` | Traduz exceção conhecida em resposta HTTP ou erro 500 genérico. |
-| `createRoutes` | 165-254 | `deps` | Monta o handler HTTP. |
-| `createRoutes.handler` | 166-253 | `req, res` | Atende uma requisição do painel nas rotas do prefixo. |
+| `createRoutes` | 166-265 | `deps` | Monta o handler HTTP. |
+| `createRoutes.handler` | 167-264 | `req, res` | Atende uma requisição do painel nas rotas do prefixo. |
 
 ### `state.js`
 

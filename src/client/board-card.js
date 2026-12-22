@@ -7,24 +7,10 @@
 import React from 'react';
 import { Button, Input } from '@deepseek-ai/dsh-client-ui-primitives/client';
 
-import { formatBRL } from './api.js';
+import { formatBRL, formatCollectedAt } from './api.js';
 import { t } from './i18n.js';
 
 const h = React.createElement;
-
-/** Formata a data e a hora da coleta em pt-BR, ou vazio quando inválida. @param {unknown} iso @returns {string} */
-function formatCollectedAt(iso) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('pt-BR', {
-    timeZone: 'America/Sao_Paulo',
-    day: '2-digit',
-    month: '2-digit',
-    year: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
-}
 
 /** Formata o dia `YYYY-MM-DD` da série diária como dia e mês com ano curto. @param {string} day @returns {string} */
 function formatSeriesDay(day) {
@@ -194,6 +180,7 @@ export function BoardCard(board, summary, actions) {
       target !== null
         ? h(Button, { variant: 'ghost', onClick: () => actions.onClear(board.id), disabled: actions.saving }, t('clearTarget'))
         : null,
+      h(Button, { variant: 'ghost', onClick: () => actions.onRefreshBoard(board.id), disabled: actions.boardBusy }, t('refreshBoard')),
     ),
   );
   if (msg?.text) {

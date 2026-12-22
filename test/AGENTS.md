@@ -24,7 +24,7 @@
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `withServer` | 7-19 | `deps, fn` | Sobe servidor HTTP temporário com as rotas falsas e fecha no fim. |
-| `fakeDeps` | 23-50 | `overrides = {}` | Monta dependências falsas em memória para testar as rotas. |
+| `fakeDeps` | 23-51 | `overrides = {}` | Monta dependências falsas em memória para testar as rotas. |
 
 ### `state.test.mjs`
 

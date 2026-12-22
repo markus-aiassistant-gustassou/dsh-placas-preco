@@ -92,6 +92,9 @@ var pt = {
   historyLowest: "Menor no per\xEDodo",
   variationLabel: "Varia\xE7\xE3o desde o dia anterior",
   noVariation: "sem varia\xE7\xE3o desde o dia anterior",
+  refreshBoard: "Atualizar placa",
+  boardRefreshed: "Placa atualizada.",
+  lastGoodAt: "\xFAltimo pre\xE7o bom",
   storeStates: "Estado das lojas",
   statusOk: "Pre\xE7os coletados",
   statusBlocked: "Bloqueada",
@@ -179,6 +182,18 @@ function formatBRL(cents) {
 function centsToInput(cents) {
   return new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
 }
+function formatCollectedAt(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(date);
+}
 function inputToCents(value) {
   const clean = String(value).replace(/R\$\s?/g, "").replace(/ /g, " ").trim();
   if (clean === "") return null;
@@ -251,18 +266,6 @@ function inputValue(event) {
 var import_react = __toESM(require("react"), 1);
 var import_client = require("@deepseek-ai/dsh-client-ui-primitives/client");
 var h = import_react.default.createElement;
-function formatCollectedAt(iso) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("pt-BR", {
-    timeZone: "America/Sao_Paulo",
-    day: "2-digit",
-    month: "2-digit",
-    year: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit"
-  }).format(date);
-}
 function formatSeriesDay(day) {
   return `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(2, 4)}`;
 }
@@ -439,7 +442,8 @@ function BoardCard(board, summary, actions) {
         })
       ),
       h(import_client.Button, { onClick: () => actions.onSave(board.id), disabled: actions.saving }, t("save")),
-      target !== null ? h(import_client.Button, { variant: "ghost", onClick: () => actions.onClear(board.id), disabled: actions.saving }, t("clearTarget")) : null
+      target !== null ? h(import_client.Button, { variant: "ghost", onClick: () => actions.onClear(board.id), disabled: actions.saving }, t("clearTarget")) : null,
+      h(import_client.Button, { variant: "ghost", onClick: () => actions.onRefreshBoard(board.id), disabled: actions.boardBusy }, t("refreshBoard"))
     )
   );
   if (msg?.text) {
@@ -496,6 +500,7 @@ function Panel(props) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [savingTarget, setSavingTarget] = useState(false);
+  const [refreshingBoardId, setRefreshingBoardId] = useState(null);
   const [query, setQuery] = useState("");
   const [drafts, setDrafts] = useState({});
   const [messages, setMessages] = useState({});
@@ -532,6 +537,18 @@ function Panel(props) {
       setError(caught?.message ?? t("loadError"));
     } finally {
       setBusy(false);
+    }
+  }, [load]);
+  const refreshBoard = useCallback(async (boardId) => {
+    setRefreshingBoardId(boardId);
+    try {
+      await api("/refresh-board", { method: "POST", body: { boardId } });
+      await load();
+      setMessages((current) => ({ ...current, [boardId]: { text: t("boardRefreshed"), ok: true } }));
+    } catch (caught) {
+      setMessages((current) => ({ ...current, [boardId]: { text: caught?.message ?? t("loadError"), ok: false } }));
+    } finally {
+      setRefreshingBoardId(null);
     }
   }, [load]);
   const saveTarget = useCallback(async (boardId, clear) => {
@@ -674,15 +691,22 @@ function Panel(props) {
     for (const summary of summaries) {
       children.push(BoardCard(summary.board, summary, {
         saving: savingTarget,
+        boardBusy: busy || refreshingBoardId !== null,
+        onRefreshBoard: (boardId) => void refreshBoard(boardId),
         onToggleOffer: (boardId) => setExpanded((current) => ({ ...current, [boardId]: !current[boardId] })),
         onDraft: (boardId, value) => setDrafts((current) => ({ ...current, [boardId]: value })),
         onSave: (boardId) => void saveTarget(boardId, false),
         onClear: (boardId) => void saveTarget(boardId, true)
       }));
     }
+    const lastGoodByStore = /* @__PURE__ */ new Map();
+    for (const item of data.history ?? []) {
+      const current = lastGoodByStore.get(item.storeId);
+      if (!current || String(item.at) > current) lastGoodByStore.set(item.storeId, item.at);
+    }
     const storeRows = (data.stores ?? []).map((store) => {
       const status = data.storeStatus?.[store.id];
-      const label = store.id === "mercadolivre" && status?.status === "blocked" ? `${store.nome}: ${t("statusBlocked")}. ${t("blockedApiV2")}` : `${store.nome}: ${status?.status === "ok" ? `${t("statusOk")} (${status.via === "api" ? t("viaApi") : status.via === "browser" ? t("viaBrowser") : t("viaDirect")})` : status?.status === "blocked" ? t("statusBlocked") : status?.status === "error" ? t("statusError") : status?.status === "empty" ? t("statusEmpty") : t("noRunYet")}`;
+      const label = store.id === "mercadolivre" && status?.status === "blocked" ? `${store.nome}: ${t("statusBlocked")}. ${t("blockedApiV2")}` : `${store.nome}: ${status?.status === "ok" ? `${t("statusOk")} (${status.via === "api" ? t("viaApi") : status.via === "browser" ? t("viaBrowser") : t("viaDirect")})` : status?.status === "blocked" ? t("statusBlocked") : status?.status === "error" ? `${t("statusError")}${status.reason ? ` (${status.reason})` : ""}${lastGoodByStore.get(store.id) ? ` \xB7 ${t("lastGoodAt")} ${formatCollectedAt(lastGoodByStore.get(store.id))}` : ""}` : status?.status === "empty" ? t("statusEmpty") : t("noRunYet")}`;
       return h2("div", { key: store.id, style: { fontSize: 13, padding: "3px 0" } }, label);
     });
     children.push(

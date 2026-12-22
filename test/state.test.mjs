@@ -55,8 +55,10 @@ test('normalização descarta alvo inválido e oferta sem placa', () => {
       { boardId: 'ok', storeId: 'kabum', pixCentavos: 'caro' },
     ],
     history: [{ at: '2026-12-20T00:00:00.000Z', boardId: 'ok', storeId: 'kabum', pixCentavos: 100 }],
+    storeStatus: { falha: { status: 'error', reason: 'HTTP 403', collectedAt: '2026-12-20T00:00:00.000Z' } },
   });
   assert.deepEqual(state.targets, { ok: 100 });
+  assert.equal(state.storeStatus.falha.reason, 'HTTP 403');
   assert.equal(state.offers.length, 1);
   assert.equal(state.history.length, 1);
 });

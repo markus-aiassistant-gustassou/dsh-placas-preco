@@ -40,6 +40,7 @@ function fakeDeps(overrides = {}) {
       return state;
     },
     refresh: async () => ({ offers: 0, stores: {} }),
+    refreshBoard: async (boardId) => ({ offers: 2, boardId, stores: {} }),
     getSettings: async () => ({ timeoutDirectSegundos: 15 }),
     applySettings: async (patch) => ({ timeoutDirectSegundos: 15, ...patch }),
     mlStatus: async () => ({ hasAppCredentials: false, connected: false, userId: null }),
@@ -122,6 +123,31 @@ test('troca de código chama o adaptador e devolve conexão', async () => {
     const body = await res.json();
     assert.equal(body.connected, true);
     assert.equal(body.echo, 'abc');
+  });
+});
+
+test('atualizar placa recebe boardId e devolve o resumo da coleta', async () => {
+  await withServer(fakeDeps(), async (base) => {
+    const res = await fetch(`${base}/placas-preco/refresh-board`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ boardId: 'b1' }),
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.boardId, 'b1');
+    assert.equal(body.offers, 2);
+  });
+});
+
+test('atualizar placa sem boardId recebe 400', async () => {
+  await withServer(fakeDeps(), async (base) => {
+    const res = await fetch(`${base}/placas-preco/refresh-board`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    assert.equal(res.status, 400);
   });
 });
 

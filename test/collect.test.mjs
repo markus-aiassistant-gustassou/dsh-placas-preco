@@ -270,3 +270,72 @@ test('Mercado Livre não dispara nenhuma busca de página', async () => {
   assert.equal(result.storeStatus.mercadolivre.status, 'blocked');
   assert.equal(result.storeStatus.mercadolivre.reason, 'api-v2');
 });
+
+test('falha HTTP direta sem navegador registra o motivo na loja', async () => {
+  const result = await collectAll({
+    boards: [BOARD],
+    stores: [STORES[2]],
+    settings: { ...SETTINGS, activeStores: ['falha'], allowBrowser: false },
+    fetchDirect: async () => {
+      const error = new Error('HTTP 403 em https://falha.example/search');
+      error.status = 403;
+      throw error;
+    },
+    fetchBrowser: async () => {
+      throw new Error('não deve chamar navegador');
+    },
+    now: () => '2026-12-20T15:00:00.000Z',
+  });
+  assert.equal(result.storeStatus.falha.status, 'error');
+  assert.equal(result.storeStatus.falha.reason, 'HTTP 403');
+});
+
+test('tempo limite direto sem navegador registra o motivo na loja', async () => {
+  const result = await collectAll({
+    boards: [BOARD],
+    stores: [STORES[2]],
+    settings: { ...SETTINGS, activeStores: ['falha'], allowBrowser: false },
+    fetchDirect: async () => {
+      throw Object.assign(new Error('The operation timed out'), { name: 'TimeoutError' });
+    },
+    fetchBrowser: async () => {
+      throw new Error('não deve chamar navegador');
+    },
+    now: () => '2026-12-20T15:00:00.000Z',
+  });
+  assert.equal(result.storeStatus.falha.status, 'error');
+  assert.equal(result.storeStatus.falha.reason, 'Tempo limite');
+});
+
+test('falha do navegador registra o motivo e mantém a oferta anterior', async () => {
+  const previous = [{
+    boardId: BOARD.id,
+    storeId: 'falha',
+    title: 'Placa-Mãe ASUS Prime B760M-A D4',
+    url: 'https://falha.example/produto/1',
+    pixCentavos: 77777,
+    cardCentavos: null,
+    via: 'browser',
+    collectedAt: '2026-12-20T14:00:00.000Z',
+  }];
+  const result = await collectAll({
+    boards: [BOARD],
+    stores: [STORES[2]],
+    settings: { ...SETTINGS, activeStores: ['falha'] },
+    previousOffers: previous,
+    fetchDirect: async () => {
+      const error = new Error('HTTP 403');
+      error.status = 403;
+      throw error;
+    },
+    fetchBrowser: async () => {
+      throw Object.assign(new Error('Chromium falhou em https://falha.example/search'), { code: 'chromium-failed' });
+    },
+    now: () => '2026-12-20T15:00:00.000Z',
+  });
+  assert.equal(result.storeStatus.falha.status, 'error');
+  assert.equal(result.storeStatus.falha.reason, 'Chromium falhou');
+  assert.equal(result.offers.length, 1);
+  assert.equal(result.offers[0].pixCentavos, 77777);
+  assert.equal(result.snapshots.length, 0);
+});

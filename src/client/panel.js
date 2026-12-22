@@ -9,7 +9,7 @@
 import React from 'react';
 import { Button, IconRefreshOutlineRegular, IconSettingsOutlineRegular, Input, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client';
 
-import { api, centsToInput, dailyLowestSeries, inputToCents, inputValue, offersForBoard } from './api.js';
+import { api, centsToInput, dailyLowestSeries, formatCollectedAt, inputToCents, inputValue, offersForBoard } from './api.js';
 import { BoardCard } from './board-card.js';
 import { PACKAGE_NAME } from './constants.js';
 import { t } from './i18n.js';
@@ -58,6 +58,7 @@ export function Panel(props) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [savingTarget, setSavingTarget] = useState(false);
+  const [refreshingBoardId, setRefreshingBoardId] = useState(null);
   const [query, setQuery] = useState('');
   const [drafts, setDrafts] = useState({});
   const [messages, setMessages] = useState({});
@@ -97,6 +98,19 @@ export function Panel(props) {
       setError(caught?.message ?? t('loadError'));
     } finally {
       setBusy(false);
+    }
+  }, [load]);
+
+  const refreshBoard = useCallback(async (boardId) => {
+    setRefreshingBoardId(boardId);
+    try {
+      await api('/refresh-board', { method: 'POST', body: { boardId } });
+      await load();
+      setMessages((current) => ({ ...current, [boardId]: { text: t('boardRefreshed'), ok: true } }));
+    } catch (caught) {
+      setMessages((current) => ({ ...current, [boardId]: { text: caught?.message ?? t('loadError'), ok: false } }));
+    } finally {
+      setRefreshingBoardId(null);
     }
   }, [load]);
 
@@ -234,11 +248,18 @@ export function Panel(props) {
     for (const summary of summaries) {
       children.push(BoardCard(summary.board, summary, {
         saving: savingTarget,
+        boardBusy: busy || refreshingBoardId !== null,
+        onRefreshBoard: (boardId) => void refreshBoard(boardId),
         onToggleOffer: (boardId) => setExpanded((current) => ({ ...current, [boardId]: !current[boardId] })),
         onDraft: (boardId, value) => setDrafts((current) => ({ ...current, [boardId]: value })),
         onSave: (boardId) => void saveTarget(boardId, false),
         onClear: (boardId) => void saveTarget(boardId, true),
       }));
+    }
+    const lastGoodByStore = new Map();
+    for (const item of data.history ?? []) {
+      const current = lastGoodByStore.get(item.storeId);
+      if (!current || String(item.at) > current) lastGoodByStore.set(item.storeId, item.at);
     }
     const storeRows = (data.stores ?? []).map((store) => {
       const status = data.storeStatus?.[store.id];
@@ -251,7 +272,7 @@ export function Panel(props) {
                 : status?.status === 'blocked'
                   ? t('statusBlocked')
                   : status?.status === 'error'
-                    ? t('statusError')
+                    ? `${t('statusError')}${status.reason ? ` (${status.reason})` : ''}${lastGoodByStore.get(store.id) ? ` · ${t('lastGoodAt')} ${formatCollectedAt(lastGoodByStore.get(store.id))}` : ''}`
                     : status?.status === 'empty'
                       ? t('statusEmpty')
                       : t('noRunYet')

@@ -148,31 +148,71 @@ export function apply(ctx, applied) {
     });
   }
 
+  let collecting = false;
+
+  /**
+   * Roda a coleta das placas pedidas e grava o resultado. Com
+   * `replaceAll`, as ofertas e os estados são substituídos; sem ele,
+   * só as placas pedidas têm as ofertas trocadas e o estado das
+   * lojas tentadas é atualizado. Uma coleta por vez no processo.
+   * @param {object[]} targetBoards placas da coleta
+   * @param {boolean} replaceAll true na coleta completa
+   */
+  async function collectAndStore(targetBoards, replaceAll) {
+    if (collecting) throw new RouteError(409, 'busy', 'Já existe uma coleta em andamento.');
+    collecting = true;
+    try {
+      const state = await store.read();
+      const settings = effectiveSettings(state.settings);
+      const result = await collectAll({
+        boards: targetBoards,
+        stores: catalog.stores,
+        settings: {
+          directTimeoutMs: settings.directTimeoutMs,
+          browserTimeoutMs: settings.browserTimeoutMs,
+          allowBrowser: settings.allowBrowser,
+          concurrency: settings.concurrency,
+          activeStores: settings.activeStores,
+        },
+        fetchDirect: (url, opts) => fetchDirect(url, opts),
+        fetchBrowser: (url, opts) => fetchBrowser(url, { ...opts, chromiumPath: settings.chromiumPath }),
+        mlCollect,
+        previousOffers: state.offers,
+      });
+      await store.update((draft) => {
+        if (replaceAll) {
+          draft.offers = result.offers;
+          draft.storeStatus = result.storeStatus;
+        } else {
+          const targetIds = new Set(targetBoards.map((board) => board.id));
+          draft.offers = [
+            ...draft.offers.filter((offer) => !targetIds.has(offer.boardId)),
+            ...result.offers,
+          ];
+          for (const [storeId, status] of Object.entries(result.storeStatus)) {
+            const stillHasOffers = draft.offers.some((offer) => offer.storeId === storeId);
+            if (status.status === 'empty' && draft.storeStatus[storeId] && stillHasOffers) continue;
+            draft.storeStatus[storeId] = status;
+          }
+        }
+        draft.history = [...draft.history, ...result.snapshots];
+        return draft;
+      });
+      return { offers: result.offers.length, collectedAt: result.collectedAt, stores: result.storeStatus };
+    } finally {
+      collecting = false;
+    }
+  }
+
   async function refresh() {
-    const state = await store.read();
-    const settings = effectiveSettings(state.settings);
-    const result = await collectAll({
-      boards: catalog.boards,
-      stores: catalog.stores,
-      settings: {
-        directTimeoutMs: settings.directTimeoutMs,
-        browserTimeoutMs: settings.browserTimeoutMs,
-        allowBrowser: settings.allowBrowser,
-        concurrency: settings.concurrency,
-        activeStores: settings.activeStores,
-      },
-      fetchDirect: (url, opts) => fetchDirect(url, opts),
-      fetchBrowser: (url, opts) => fetchBrowser(url, { ...opts, chromiumPath: settings.chromiumPath }),
-      mlCollect,
-      previousOffers: state.offers,
-    });
-    await store.update((draft) => {
-      draft.offers = result.offers;
-      draft.storeStatus = result.storeStatus;
-      draft.history = [...draft.history, ...result.snapshots];
-      return draft;
-    });
-    return { offers: result.offers.length, collectedAt: result.collectedAt, stores: result.storeStatus };
+    return collectAndStore(catalog.boards, true);
+  }
+
+  /** Coleta uma placa só e grava o resultado sobre as ofertas dela. @param {string} boardId */
+  async function refreshBoard(boardId) {
+    const board = catalog.boards.find((item) => item.id === boardId);
+    if (!board) throw new RouteError(400, 'bad-request', 'placa desconhecida');
+    return collectAndStore([board], false);
   }
 
   const handler = createRoutes({
@@ -184,6 +224,7 @@ export function apply(ctx, applied) {
     applySettings,
     applyTarget,
     refresh,
+    refreshBoard,
     mlStatus: () => mlAuth.status(),
     mlSaveCredentials,
     mlExchange,

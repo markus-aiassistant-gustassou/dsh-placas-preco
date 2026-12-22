@@ -11,21 +11,21 @@
 | `api` | 17-38 | `path, options = {}` | Chama as rotas do host e converte erro HTTP em exceção com a mensagem do servidor. |
 | `formatBRL` | 41-44 | `cents` | Formata centavos como moeda brasileira para exibição. |
 | `centsToInput` | 47-49 | `cents` | Formata centavos como texto editável no campo de alvo. |
-| `inputToCents` | 56-70 | `value` | Converte o texto digitado em centavos. |
-| `effectivePrice` | 73-78 | `offer` | Preço efetivo em centavos de uma oferta, Pix com reserva no cartão. |
-| `offersForBoard` | 87-99 | `offers, boardId` | Ofertas de uma placa ordenadas do menor para o maior preço efetivo. |
-| `dailyLowestSeries` | 110-142 | `history, boardId, days = 30` | Menor preço da placa por dia, no fuso de São Paulo, dos dias mais recentes para trás até o limite pedido. |
-| `inputValue` | 148-151 | `event` | Extrai o texto de um evento de campo de entrada. |
+| `formatCollectedAt` | 52-63 | `iso` | Formata a data e a hora da coleta em pt-BR, ou vazio quando inválida. |
+| `inputToCents` | 70-84 | `value` | Converte o texto digitado em centavos. |
+| `effectivePrice` | 87-92 | `offer` | Preço efetivo em centavos de uma oferta, Pix com reserva no cartão. |
+| `offersForBoard` | 101-113 | `offers, boardId` | Ofertas de uma placa ordenadas do menor para o maior preço efetivo. |
+| `dailyLowestSeries` | 124-156 | `history, boardId, days = 30` | Menor preço da placa por dia, no fuso de São Paulo, dos dias mais recentes para trás até o limite pedido. |
+| `inputValue` | 162-165 | `event` | Extrai o texto de um evento de campo de entrada. |
 
 ### `board-card.js`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `formatCollectedAt` | 16-27 | `iso` | Formata a data e a hora da coleta em pt-BR, ou vazio quando inválida. |
-| `formatSeriesDay` | 30-32 | `day` | Formata o dia `YYYY-MM-DD` da série diária como dia e mês com ano curto. |
-| `formatPercent` | 35-38 | `value` | Formata um percentual absoluto em pt-BR. |
-| `sparklinePoints` | 41-52 | `series` | Converte os pontos diários em pontos de linha no espaço 100 por 32 do mini gráfico. |
-| `BoardCard` | 60-212 | `board, summary, actions` | Desenha o cartão de uma placa com preço, alvo e oferta. |
+| `formatSeriesDay` | 16-18 | `day` | Formata o dia `YYYY-MM-DD` da série diária como dia e mês com ano curto. |
+| `formatPercent` | 21-24 | `value` | Formata um percentual absoluto em pt-BR. |
+| `sparklinePoints` | 27-38 | `series` | Converte os pontos diários em pontos de linha no espaço 100 por 32 do mini gráfico. |
+| `BoardCard` | 46-199 | `board, summary, actions` | Desenha o cartão de uma placa com preço, alvo e oferta. |
 
 ### `entry.js`
 
@@ -48,7 +48,7 @@
 | `PanelIcon` | 22-30 | none | Desenha o ícone da placa mãe usado na barra lateral. |
 | `openSettings` | 33-52 | `ctx` | Rota para as configurações do pacote, sem lançar quando indisponível. |
 | `openSettings.step` | 39-46 | none | Procura a raiz de configurações na página e rola até ela. |
-| `Panel` | 55-279 | `props` | Página do painel com cartões por placa e estado das lojas. |
+| `Panel` | 55-300 | `props` | Página do painel com cartões por placa e estado das lojas. |
 
 ### `searchable-multi-select.js`
 

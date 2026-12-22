@@ -48,6 +48,23 @@ test('fetchBrowser usa --disable-dev-shm-usage no lançamento', async () => {
   }
 });
 
+test('fetchBrowser marca falha do Chromium com código próprio', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'placas-chrome-'));
+  try {
+    const fake = join(dir, 'chrome-falso');
+    await writeFile(fake, '#!/bin/sh\nexit 3\n', { mode: 0o755 });
+    await assert.rejects(
+      fetchBrowser('https://loja.exemplo.test/busca?q=placa', { chromiumPath: fake }),
+      (error) => {
+        assert.equal(error.code, 'chromium-failed');
+        return true;
+      },
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('cache vazio devolve null sem lançar erro', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'placas-chrome-'));
   try {

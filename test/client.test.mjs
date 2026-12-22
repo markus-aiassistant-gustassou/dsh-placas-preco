@@ -119,6 +119,12 @@ test('série diária respeita o limite de dias e devolve vazio sem histórico', 
   assert.deepEqual(dailyLowestSeries(null, 'placa'), []);
 });
 
+test('cartão tem botão de atualizar a placa no bundle', () => {
+  const code = readFileSync(distPath, 'utf8');
+  assert.match(code, /refreshBoard/);
+  assert.match(code, /Atualizar placa/);
+});
+
 test('cartão tem menu de ofertas e gráfico de histórico no bundle', () => {
   const code = readFileSync(distPath, 'utf8');
   assert.match(code, /aria-expanded/);
