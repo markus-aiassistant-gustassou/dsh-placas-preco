@@ -70,7 +70,8 @@ var pt = {
   pixPrice: "Pre\xE7o no Pix",
   cardPrice: "Pre\xE7o no cart\xE3o",
   lowestSeen: "Menor pre\xE7o j\xE1 visto",
-  lastRun: "\xDAltima coleta",
+  lastRun: "\xDAltima consulta",
+  searchFinished: "Pesquisa terminou \xE0s",
   noOffer: "Sem oferta na \xFAltima coleta",
   noRunYet: "Nenhuma coleta ainda. Aperte atualizar para buscar os pre\xE7os.",
   viewOffer: "Ver oferta",
@@ -94,6 +95,7 @@ var pt = {
   noVariation: "sem varia\xE7\xE3o desde o dia anterior",
   refreshBoard: "Atualizar placa",
   boardRefreshed: "Placa atualizada.",
+  boardFinished: "Placa atualizada \xE0s",
   lastGoodAt: "\xFAltimo pre\xE7o bom",
   storeStates: "Estado das lojas",
   statusOk: "Pre\xE7os coletados",
@@ -506,6 +508,7 @@ function Panel(props) {
   const [messages, setMessages] = useState({});
   const [expanded, setExpanded] = useState({});
   const [settingsMsg, setSettingsMsg] = useState("");
+  const [finishedMsg, setFinishedMsg] = useState("");
   const load = useCallback(async () => {
     try {
       const state = await api("/state");
@@ -530,9 +533,12 @@ function Panel(props) {
   }, [load]);
   const refresh = useCallback(async () => {
     setBusy(true);
+    setFinishedMsg("");
     try {
-      await api("/refresh", { method: "POST", body: {} });
+      const result = await api("/refresh", { method: "POST", body: {} });
       await load();
+      const finishedAt = formatCollectedAt(result?.collectedAt);
+      if (finishedAt) setFinishedMsg(`${t("searchFinished")} ${finishedAt}.`);
     } catch (caught) {
       setError(caught?.message ?? t("loadError"));
     } finally {
@@ -542,9 +548,11 @@ function Panel(props) {
   const refreshBoard = useCallback(async (boardId) => {
     setRefreshingBoardId(boardId);
     try {
-      await api("/refresh-board", { method: "POST", body: { boardId } });
+      const result = await api("/refresh-board", { method: "POST", body: { boardId } });
       await load();
-      setMessages((current) => ({ ...current, [boardId]: { text: t("boardRefreshed"), ok: true } }));
+      const finishedAt = formatCollectedAt(result?.collectedAt);
+      const text = finishedAt ? `${t("boardFinished")} ${finishedAt}.` : t("boardRefreshed");
+      setMessages((current) => ({ ...current, [boardId]: { text, ok: true } }));
     } catch (caught) {
       setMessages((current) => ({ ...current, [boardId]: { text: caught?.message ?? t("loadError"), ok: false } }));
     } finally {
@@ -640,6 +648,7 @@ function Panel(props) {
       })
     )
   );
+  const lastConsultation = data ? formatCollectedAt(data.lastCollectedAt) : "";
   const children = [
     h2(
       "div",
@@ -648,7 +657,8 @@ function Panel(props) {
         "div",
         null,
         h2("h1", { style: { fontSize: 18, margin: "0 0 4px" } }, t("title")),
-        h2("p", { style: { margin: 0, color: "var(--dsw-alias-label-secondary)", fontSize: 13 } }, t("subtitle"))
+        h2("p", { style: { margin: 0, color: "var(--dsw-alias-label-secondary)", fontSize: 13 } }, t("subtitle")),
+        lastConsultation ? h2("p", { style: { margin: "4px 0 0", color: "var(--dsw-alias-label-secondary)", fontSize: 12 } }, `${t("lastRun")}: ${lastConsultation}`) : null
       ),
       headerActions
     )
@@ -658,6 +668,9 @@ function Panel(props) {
   }
   if (busy) {
     children.push(h2("p", { key: "busy", role: "status", style: { fontSize: 13 } }, t("collectingHint")));
+  }
+  if (!busy && finishedMsg) {
+    children.push(h2("p", { key: "finished", role: "status", style: { fontSize: 13, marginTop: 8 } }, finishedMsg));
   }
   if (error) {
     children.push(

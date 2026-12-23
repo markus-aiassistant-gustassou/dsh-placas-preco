@@ -66,14 +66,16 @@
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `emptyState` | 31-33 | none | Devolve o estado inicial vazio do painel. |
-| `isText` | 36-38 | `value` | Verifica string não vazia após aparar espaços. |
-| `positiveCents` | 41-43 | `value` | Converte valor para centavos inteiros positivos ou null. |
-| `nonNegativeCents` | 46-49 | `value` | Converte valor para centavos inteiros maiores ou iguais a zero ou null. |
-| `normalizeSettings` | 56-73 | `raw` | Normaliza as configurações mutáveis vindas do painel. |
-| `normalizeSettings.bounded` | 59-60 | `value, min, max` | Limita número ao intervalo válido ou devolve undefined. |
-| `normalizeState` | 80-140 | `raw` | Normaliza qualquer documento para o formato conhecido. |
-| `openStateStore` | 146-214 | `options` | Abre o store do estado. |
-| `openStateStore.read` | 152-171 | none | Lê e normaliza o estado, degradando para vazio em erro. |
-| `openStateStore.write` | 173-191 | `state` | Grava o estado normalizado por troca atômica com fsync. |
-| `openStateStore.update` | 199-211 | `mutator` | Aplica uma mudança sobre uma cópia do estado atual e grava. |
+| `timeOfText` | 40-43 | `value` | Hora de um texto ISO, ou NaN quando ausente ou inválido. |
+| `latestTextTime` | 50-62 | `values` | Maior horário válido entre os textos dados, ou null sem nenhum válido. |
+| `isText` | 65-67 | `value` | Verifica string não vazia após aparar espaços. |
+| `positiveCents` | 70-72 | `value` | Converte valor para centavos inteiros positivos ou null. |
+| `nonNegativeCents` | 75-78 | `value` | Converte valor para centavos inteiros maiores ou iguais a zero ou null. |
+| `normalizeSettings` | 85-102 | `raw` | Normaliza as configurações mutáveis vindas do painel. |
+| `normalizeSettings.bounded` | 88-89 | `value, min, max` | Limita número ao intervalo válido ou devolve undefined. |
+| `normalizeState` | 109-179 | `raw` | Normaliza qualquer documento para o formato conhecido. |
+| `openStateStore` | 185-253 | `options` | Abre o store do estado. |
+| `openStateStore.read` | 191-210 | none | Lê e normaliza o estado, degradando para vazio em erro. |
+| `openStateStore.write` | 212-230 | `state` | Grava o estado normalizado por troca atômica com fsync. |
+| `openStateStore.update` | 238-250 | `mutator` | Aplica uma mudança sobre uma cópia do estado atual e grava. |
 <!-- agents-index:end -->

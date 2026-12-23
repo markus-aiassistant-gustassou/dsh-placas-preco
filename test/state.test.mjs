@@ -76,6 +76,52 @@ test('histórico acima do limite mantém os registros mais recentes', () => {
   assert.equal(state.history[state.history.length - 1].seq, 2099);
 });
 
+test('estado vazio tem última coleta nula', async () => {
+  await withStore(async (_dir, store) => {
+    const state = await store.read();
+    assert.equal(state.lastCollectedAt, null);
+  });
+});
+
+test('normalização preserva última coleta válida', () => {
+  const state = normalizeState({ version: 1, lastCollectedAt: '2026-12-23T23:41:20.000Z' });
+  assert.equal(state.lastCollectedAt, '2026-12-23T23:41:20.000Z');
+});
+
+test('normalização descarta última coleta inválida sem outra fonte', () => {
+  assert.equal(normalizeState({ version: 1, lastCollectedAt: 'ontem' }).lastCollectedAt, null);
+  assert.equal(normalizeState({ version: 1, lastCollectedAt: 123 }).lastCollectedAt, null);
+});
+
+test('estado antigo sem o campo deriva a coleta mais recente gravada', () => {
+  const state = normalizeState({
+    version: 1,
+    offers: [{ boardId: 'ok', storeId: 'kabum', pixCentavos: 100, collectedAt: '2026-12-20T12:00:00.000Z' }],
+    storeStatus: { kabum: { status: 'ok', collectedAt: '2026-12-22T12:00:00.000Z' } },
+    history: [{ at: '2026-12-21T12:00:00.000Z', boardId: 'ok', storeId: 'kabum', pixCentavos: 100 }],
+  });
+  assert.equal(state.lastCollectedAt, '2026-12-22T12:00:00.000Z');
+});
+
+test('derivação ignora horário inválido em oferta antiga', () => {
+  const state = normalizeState({
+    version: 1,
+    offers: [{ boardId: 'ok', storeId: 'kabum', pixCentavos: 100, collectedAt: 'sem-data' }],
+  });
+  assert.equal(state.lastCollectedAt, null);
+});
+
+test('última coleta gravada volta na releitura', async () => {
+  await withStore(async (_dir, store) => {
+    await store.update((draft) => {
+      draft.lastCollectedAt = '2026-12-23T23:41:20.000Z';
+      return draft;
+    });
+    const state = await store.read();
+    assert.equal(state.lastCollectedAt, '2026-12-23T23:41:20.000Z');
+  });
+});
+
 test('arquivo gravado é JSON válido em disco', async () => {
   await withStore(async (dir, store) => {
     await store.update((draft) => {

@@ -64,6 +64,7 @@ export function Panel(props) {
   const [messages, setMessages] = useState({});
   const [expanded, setExpanded] = useState({});
   const [settingsMsg, setSettingsMsg] = useState('');
+  const [finishedMsg, setFinishedMsg] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -91,9 +92,12 @@ export function Panel(props) {
 
   const refresh = useCallback(async () => {
     setBusy(true);
+    setFinishedMsg('');
     try {
-      await api('/refresh', { method: 'POST', body: {} });
+      const result = await api('/refresh', { method: 'POST', body: {} });
       await load();
+      const finishedAt = formatCollectedAt(result?.collectedAt);
+      if (finishedAt) setFinishedMsg(`${t('searchFinished')} ${finishedAt}.`);
     } catch (caught) {
       setError(caught?.message ?? t('loadError'));
     } finally {
@@ -104,9 +108,11 @@ export function Panel(props) {
   const refreshBoard = useCallback(async (boardId) => {
     setRefreshingBoardId(boardId);
     try {
-      await api('/refresh-board', { method: 'POST', body: { boardId } });
+      const result = await api('/refresh-board', { method: 'POST', body: { boardId } });
       await load();
-      setMessages((current) => ({ ...current, [boardId]: { text: t('boardRefreshed'), ok: true } }));
+      const finishedAt = formatCollectedAt(result?.collectedAt);
+      const text = finishedAt ? `${t('boardFinished')} ${finishedAt}.` : t('boardRefreshed');
+      setMessages((current) => ({ ...current, [boardId]: { text, ok: true } }));
     } catch (caught) {
       setMessages((current) => ({ ...current, [boardId]: { text: caught?.message ?? t('loadError'), ok: false } }));
     } finally {
@@ -205,11 +211,16 @@ export function Panel(props) {
     ),
   );
 
+  const lastConsultation = data ? formatCollectedAt(data.lastCollectedAt) : '';
+
   const children = [
     h('div', { key: 'header', style: { display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' } },
       h('div', null,
         h('h1', { style: { fontSize: 18, margin: '0 0 4px' } }, t('title')),
         h('p', { style: { margin: 0, color: 'var(--dsw-alias-label-secondary)', fontSize: 13 } }, t('subtitle')),
+        lastConsultation
+          ? h('p', { style: { margin: '4px 0 0', color: 'var(--dsw-alias-label-secondary)', fontSize: 12 } }, `${t('lastRun')}: ${lastConsultation}`)
+          : null,
       ),
       headerActions,
     ),
@@ -219,6 +230,9 @@ export function Panel(props) {
   }
   if (busy) {
     children.push(h('p', { key: 'busy', role: 'status', style: { fontSize: 13 } }, t('collectingHint')));
+  }
+  if (!busy && finishedMsg) {
+    children.push(h('p', { key: 'finished', role: 'status', style: { fontSize: 13, marginTop: 8 } }, finishedMsg));
   }
   if (error) {
     children.push(

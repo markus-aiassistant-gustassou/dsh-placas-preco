@@ -48,7 +48,7 @@
 | `PanelIcon` | 22-30 | none | Desenha o ícone da placa mãe usado na barra lateral. |
 | `openSettings` | 33-52 | `ctx` | Rota para as configurações do pacote, sem lançar quando indisponível. |
 | `openSettings.step` | 39-46 | none | Procura a raiz de configurações na página e rola até ela. |
-| `Panel` | 55-300 | `props` | Página do painel com cartões por placa e estado das lojas. |
+| `Panel` | 55-314 | `props` | Página do painel com cartões por placa e estado das lojas. |
 
 ### `searchable-multi-select.js`
 

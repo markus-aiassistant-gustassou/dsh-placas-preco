@@ -196,6 +196,7 @@ export function apply(ctx, applied) {
           }
         }
         draft.history = [...draft.history, ...result.snapshots];
+        draft.lastCollectedAt = result.collectedAt;
         return draft;
       });
       return { offers: result.offers.length, collectedAt: result.collectedAt, stores: result.storeStatus };

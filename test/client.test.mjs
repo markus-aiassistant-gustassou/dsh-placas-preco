@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 
-import { dailyLowestSeries, inputToCents, offersForBoard } from '../src/client/api.js';
+import { dailyLowestSeries, formatCollectedAt, inputToCents, offersForBoard } from '../src/client/api.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -123,6 +123,22 @@ test('cartão tem botão de atualizar a placa no bundle', () => {
   const code = readFileSync(distPath, 'utf8');
   assert.match(code, /refreshBoard/);
   assert.match(code, /Atualizar placa/);
+});
+
+test('horário da coleta sai em dia e hora de São Paulo', () => {
+  assert.equal(formatCollectedAt('2026-12-23T23:41:20.000Z'), '23/12/26, 20:41');
+  assert.equal(formatCollectedAt('ontem'), '');
+  assert.equal(formatCollectedAt(undefined), '');
+});
+
+test('bundle avisa o término da pesquisa e mostra a última consulta', () => {
+  const code = readFileSync(distPath, 'utf8');
+  const locales = readFileSync(localesPath, 'utf8');
+  assert.match(locales, /Última consulta/);
+  assert.match(locales, /Pesquisa terminou às/);
+  assert.match(code, /searchFinished/);
+  assert.match(code, /lastRun/);
+  assert.match(code, /finishedMsg/);
 });
 
 test('cartão tem menu de ofertas e gráfico de histórico no bundle', () => {
