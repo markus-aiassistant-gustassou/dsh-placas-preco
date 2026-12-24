@@ -4,8 +4,9 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { parseKabumProductHtml, parseKabumSearchHtml } from '../lib/adapters/kabum.js';
-import { htmlToText, parseCardPrices, parseListingHtml } from '../lib/adapters/listing.js';
+import { parseKabumProductHtml, parseKabumSearchHtml, parseKabumSearchHtmlAll } from '../lib/adapters/kabum.js';
+import { htmlToText, parseCardPrices, parseListingHtml, parseListingHtmlAll } from '../lib/adapters/listing.js';
+import { parseVtexSearch } from '../lib/adapters/vtex.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixture = (name) => readFileSync(join(here, 'fixtures', name), 'utf8');
@@ -91,6 +92,42 @@ test('parseCardPrices ignora parcela e valor zero', () => {
   const prices = parseCardPrices('R$0,00 R$859,14 Á vista no pix ou boleto R$999,00 Valor total parcelado 12 x de R$83,25 sem juros');
   assert.equal(prices.pixCentavos, 85914);
   assert.equal(prices.cardCentavos, 99900);
+});
+
+test('leitura completa da listagem devolve placa fora do catálogo', () => {
+  const html = '<a href="/produto/asrock-b760m">Placa Mãe ASRock B760M Pro RS/D4 LGA 1700 DDR4</a>' +
+    '<div>R$ 850,00 à vista no Pix R$ 999,00 Em até 12x de R$ 90,00</div>';
+  const offers = parseListingHtmlAll(html, 'https://loja.local/');
+  assert.equal(offers.length, 1);
+  assert.equal(offers[0].pixCentavos, 85000);
+  assert.match(offers[0].title, /ASRock B760M Pro RS/i);
+  assert.deepEqual(parseListingHtml(html, PRIME, 'https://loja.local/'), []);
+});
+
+test('busca Kabum completa devolve todos os produtos com código', () => {
+  const data = {
+    props: { pageProps: { products: [
+      { code: 952748, name: 'Placa-Mãe ASUS PRIME B760M-A WIFI II, Intel LGA 1700, mATX, DDR5', price: 1526.66, priceWithDiscount: 1373.99, available: true },
+      { code: 404816, name: 'Placa-Mãe ASUS Prime B760M-A, Intel LGA 1700, D4, mATX, DDR4', price: 1111.1, priceWithDiscount: 999.99, available: true },
+    ] } },
+  };
+  const html = '<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify(data) + '</script>';
+  const offers = parseKabumSearchHtmlAll(html);
+  assert.equal(offers.length, 2);
+  assert.deepEqual(offers.map((offer) => offer.code).sort(), [404816, 952748]);
+});
+
+test('busca VTEX sem placa devolve todos os produtos disponíveis', () => {
+  const data = [{
+    productName: 'Placa Mãe ASRock B760M Pro RS/D4 LGA 1700 DDR4',
+    link: '/p/asrock',
+    items: [{ sellers: [{ commertialOffer: { Price: 899, AvailableQuantity: 3, SellerName: 'Loja B' } }] }],
+  }];
+  const all = parseVtexSearch(data, null, 'https://b.local/');
+  assert.equal(all.length, 1);
+  assert.equal(all[0].cardCentavos, 89900);
+  assert.equal(all[0].url, 'https://b.local/p/asrock');
+  assert.deepEqual(parseVtexSearch(data, PRIME, 'https://b.local/'), []);
 });
 
 test('página de produto Kabum rende Pix e cartão dos campos reais', () => {

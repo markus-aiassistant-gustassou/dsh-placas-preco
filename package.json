@@ -1,6 +1,6 @@
 {
   "name": "dsh-placas-preco",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Acompanha preços de placas-mãe LGA 1700 com 4 slots DDR4 nas principais lojas brasileiras, com preço alvo, histórico e painel próprio no DSH.",
   "type": "module",

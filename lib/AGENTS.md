@@ -24,6 +24,21 @@
 | `resolveConfig` | 50-62 | `applied` | Normaliza a configuração já validada. |
 | `resolveConfig.bounded` | 52-53 | `value, fallback, min, max` | Limita número ao intervalo válido ou devolve o padrão. |
 
+### `discover.js`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `discoveryDue` | 31-35 | `lastDiscoveryAt, nowMs` | A descoberta está vencida? |
+| `parseAllFor` | 44-48 | `store, html, url` | Escolhe o tradutor de leitura completa conforme o tipo da loja. |
+| `evidenceRank` | 55-57 | `evidence` | Peso da evidência: provável vale menos que prova de 4 slots. |
+| `effectivePrice` | 64-66 | `offer` | Preço efetivo para comparar ofertas, Pix com reserva no cartão. |
+| `candidateFrom` | 75-99 | `classified, offer, storeId` | Monta a candidata agregada a partir do título classificado e da oferta. |
+| `memorySpecWindows` | 108-115 | `text` | Recorta trechos da página ao redor de menções a slots ou DIMM, para a prova valer só para a ficha do produto, e não para kits de memória ou recomendações de outros produtos na mesma página. |
+| `discoverBoards` | 129-225 | `options` | Busca placas novas nas lojas ativas. |
+| `discoverBoards.recordOffers` | 145-151 | `combo, offers` | Classifica cada oferta e guarda as candidatas encontradas. |
+| `mergeCandidates` | 239-315 | `previous, found, options = {}` | Mescla as candidatas encontradas com as pendentes do estado. |
+| `mergeCandidates.isKnown` | 252-255 | `candidate` | Verdadeiro quando a candidata já é placa conhecida do catálogo ou aprovada. |
+
 ### `fetch-page.js`
 
 | Function | Lines | Parameters | Description |
@@ -44,6 +59,9 @@
 | `tokensOf` | 55-57 | `value` | Tokens alfanuméricos do título, na ordem em que aparecem. |
 | `hasSequence` | 63-76 | `tokens, sequence` | Verifica se a sequência aparece consecutiva nos tokens. |
 | `titleMatchesBoard` | 85-94 | `title, board` | O título pertence à placa do catálogo? |
+| `slotEvidence` | 115-121 | `text` | Prova de quantidade de slots num texto de título ou de página do produto. |
+| `hasAcceptedChipset` | 128-130 | `title` | O título menciona algum chipset LGA 1700 aceito na descoberta? |
+| `classifyDiscoveryTitle` | 153-216 | `title` | Classifica um título de anúncio como candidata a placa nova LGA 1700 DDR4. |
 
 ### `routes.js`
 
@@ -58,24 +76,28 @@
 | `requireMethod` | 108-113 | `req, res, method` | Confere o método e responde 405 quando não bate. |
 | `readJson` | 121-136 | `req, limit = 65536` | Lê um corpo JSON com limite. |
 | `failFromError` | 143-147 | `res, error, deps` | Traduz exceção conhecida em resposta HTTP ou erro 500 genérico. |
-| `createRoutes` | 166-265 | `deps` | Monta o handler HTTP. |
-| `createRoutes.handler` | 167-264 | `req, res` | Atende uma requisição do painel nas rotas do prefixo. |
+| `createRoutes` | 169-289 | `deps` | Monta o handler HTTP. |
+| `createRoutes.handler` | 170-288 | `req, res` | Atende uma requisição do painel nas rotas do prefixo. |
 
 ### `state.js`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `emptyState` | 31-33 | none | Devolve o estado inicial vazio do painel. |
-| `timeOfText` | 40-43 | `value` | Hora de um texto ISO, ou NaN quando ausente ou inválido. |
-| `latestTextTime` | 50-62 | `values` | Maior horário válido entre os textos dados, ou null sem nenhum válido. |
-| `isText` | 65-67 | `value` | Verifica string não vazia após aparar espaços. |
-| `positiveCents` | 70-72 | `value` | Converte valor para centavos inteiros positivos ou null. |
-| `nonNegativeCents` | 75-78 | `value` | Converte valor para centavos inteiros maiores ou iguais a zero ou null. |
-| `normalizeSettings` | 85-102 | `raw` | Normaliza as configurações mutáveis vindas do painel. |
-| `normalizeSettings.bounded` | 88-89 | `value, min, max` | Limita número ao intervalo válido ou devolve undefined. |
-| `normalizeState` | 109-179 | `raw` | Normaliza qualquer documento para o formato conhecido. |
-| `openStateStore` | 185-253 | `options` | Abre o store do estado. |
-| `openStateStore.read` | 191-210 | none | Lê e normaliza o estado, degradando para vazio em erro. |
-| `openStateStore.write` | 212-230 | `state` | Grava o estado normalizado por troca atômica com fsync. |
-| `openStateStore.update` | 238-250 | `mutator` | Aplica uma mudança sobre uma cópia do estado atual e grava. |
+| `emptyState` | 32-46 | none | Devolve o estado inicial vazio do painel. |
+| `timeOfText` | 53-56 | `value` | Hora de um texto ISO, ou NaN quando ausente ou inválido. |
+| `latestTextTime` | 63-75 | `values` | Maior horário válido entre os textos dados, ou null sem nenhum válido. |
+| `isText` | 78-80 | `value` | Verifica string não vazia após aparar espaços. |
+| `positiveCents` | 83-85 | `value` | Converte valor para centavos inteiros positivos ou null. |
+| `nonNegativeCents` | 88-91 | `value` | Converte valor para centavos inteiros maiores ou iguais a zero ou null. |
+| `normalizeSettings` | 98-116 | `raw` | Normaliza as configurações mutáveis vindas do painel. |
+| `normalizeSettings.bounded` | 101-102 | `value, min, max` | Limita número ao intervalo válido ou devolve undefined. |
+| `tokenList` | 128-135 | `value` | Lista de tokens de uma regra de título, em minúsculas e sem repetição vazia. |
+| `normalizeDiscoveredBoard` | 142-162 | `raw` | Normaliza uma placa descoberta aprovada para o formato do catálogo. |
+| `normalizeCandidate` | 169-195 | `raw` | Normaliza uma candidata pendente de descoberta. |
+| `normalizeCandidate.seenAt` | 177-177 | `value` | Mantém o texto somente quando é data válida, senão vazio. |
+| `normalizeState` | 202-308 | `raw` | Normaliza qualquer documento para o formato conhecido. |
+| `openStateStore` | 314-382 | `options` | Abre o store do estado. |
+| `openStateStore.read` | 320-339 | none | Lê e normaliza o estado, degradando para vazio em erro. |
+| `openStateStore.write` | 341-359 | `state` | Grava o estado normalizado por troca atômica com fsync. |
+| `openStateStore.update` | 367-379 | `mutator` | Aplica uma mudança sobre uma cópia do estado atual e grava. |
 <!-- agents-index:end -->

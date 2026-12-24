@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { brlToCentavos, titleMatchesBoard, tokensOf } from '../lib/modelo.js';
+import { brlToCentavos, classifyDiscoveryTitle, slotEvidence, titleMatchesBoard, tokensOf } from '../lib/modelo.js';
 
 const PRIME = {
   id: 'asus-prime-b760m-a-d4',
@@ -128,6 +128,56 @@ test('aceita as Maxsun Terminator D4 e separa a versão WiFi', () => {
     titleMatchesBoard('Placa Mãe Maxsun Challenger B760M-H, Chipset B760, Intel LGA 1700, mATX, DDR4', TERM_V2),
     false,
   );
+});
+
+test('classifica placa nova B760 DDR4 fora do catálogo com regra que casa o título', () => {
+  const title = 'Placa Mãe ASRock B760M Pro RS/D4, Intel LGA 1700, DDR4';
+  const found = classifyDiscoveryTitle(title);
+  assert.ok(found);
+  assert.equal(found.fabricante, 'ASRock');
+  assert.equal(found.evidence, 'provavel-chipset');
+  assert.deepEqual(found.board.matchSequence, ['b760m', 'pro', 'rs']);
+  assert.equal(titleMatchesBoard(title, found.board), true);
+  assert.equal(found.board.excludeTokens.includes('ddr5'), true);
+  assert.equal(found.nome, 'ASRock B760M PRO RS D4');
+});
+
+test('descoberta rejeita famílias de 2 slots já conferidas mesmo sem declaração no título', () => {
+  assert.equal(classifyDiscoveryTitle('Placa Mãe ASUS B760m AYW WiFi D4 LGA 1700 DDR4'), null);
+  assert.equal(classifyDiscoveryTitle('Placa Mãe ASUS Prime B760m K D4 LGA 1700 DDR4'), null);
+  assert.equal(classifyDiscoveryTitle('Placa Mãe Maxsun Challenger B760M H DDR4 LGA 1700'), null);
+});
+
+test('título com 4 slots declarados ganha evidência forte', () => {
+  const found = classifyDiscoveryTitle('Placa Mãe Gigabyte B760m Gaming Plus Wi-fi Ddr4 LGA 1700 4 Slots');
+  assert.ok(found);
+  assert.equal(found.evidence, 'titulo-4-slots');
+});
+
+test('descoberta rejeita DDR5, H610 e 2 slots explícito', () => {
+  assert.equal(classifyDiscoveryTitle('Placa Mãe Asus PRIME B760M-A WIFI II, Intel LGA 1700, mATX, DDR5'), null);
+  assert.equal(classifyDiscoveryTitle('Placa Mãe ASUS Prime H610M-A D4, Intel LGA 1700, DDR4'), null);
+  assert.equal(classifyDiscoveryTitle('Placa Mãe Asus B760m-ayw Wifi D4 LGA 1700 2xDDR4'), null);
+  assert.equal(classifyDiscoveryTitle('Placa Mãe Gigabyte B760m Gaming Ac Ddr4 Wifi 2 Slots'), null);
+});
+
+test('descoberta rejeita título só com chipset sem modelo', () => {
+  assert.equal(classifyDiscoveryTitle('Placa Mãe MSI B760M DDR4'), null);
+});
+
+test('descoberta aceita série antes do chipset, como a Terminator', () => {
+  const title = 'Placa Mãe MAXSUN Terminator B760M D4 V2, Chipset B760, Intel LGA 1700, m-ATX, DDR4';
+  const found = classifyDiscoveryTitle(title);
+  assert.ok(found);
+  assert.deepEqual(found.board.matchSequence, ['terminator', 'b760m']);
+  assert.equal(titleMatchesBoard(title, found.board), true);
+});
+
+test('slotEvidence lê 4 slots, 2 slots e ausência em texto de página', () => {
+  assert.equal(slotEvidence('Memória: 4 x DIMM DDR4, até 128 GB'), '4');
+  assert.equal(slotEvidence('Placa com 4 slots de memória'), '4');
+  assert.equal(slotEvidence('Memória: 2 x DIMM DDR4'), '2');
+  assert.equal(slotEvidence('produto em estoque'), null);
 });
 
 test('aceita a MSI PRO B760M-P DDR4 e rejeita a gêmea DDR5', () => {

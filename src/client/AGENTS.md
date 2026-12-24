@@ -25,7 +25,13 @@
 | `formatSeriesDay` | 16-18 | `day` | Formata o dia `YYYY-MM-DD` da série diária como dia e mês com ano curto. |
 | `formatPercent` | 21-24 | `value` | Formata um percentual absoluto em pt-BR. |
 | `sparklinePoints` | 27-38 | `series` | Converte os pontos diários em pontos de linha no espaço 100 por 32 do mini gráfico. |
-| `BoardCard` | 46-199 | `board, summary, actions` | Desenha o cartão de uma placa com preço, alvo e oferta. |
+| `BoardCard` | 46-207 | `board, summary, actions` | Desenha o cartão de uma placa com preço, alvo e oferta. |
+
+### `discovered.js`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `DiscoveredSection` | 26-68 | `props` | Desenha a seção de placas novas encontradas com ações de adicionar e ignorar. |
 
 ### `entry.js`
 
@@ -45,10 +51,10 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `PanelIcon` | 22-30 | none | Desenha o ícone da placa mãe usado na barra lateral. |
-| `openSettings` | 33-52 | `ctx` | Rota para as configurações do pacote, sem lançar quando indisponível. |
-| `openSettings.step` | 39-46 | none | Procura a raiz de configurações na página e rola até ela. |
-| `Panel` | 55-314 | `props` | Página do painel com cartões por placa e estado das lojas. |
+| `PanelIcon` | 23-31 | none | Desenha o ícone da placa mãe usado na barra lateral. |
+| `openSettings` | 34-53 | `ctx` | Rota para as configurações do pacote, sem lançar quando indisponível. |
+| `openSettings.step` | 40-47 | none | Procura a raiz de configurações na página e rola até ela. |
+| `Panel` | 56-345 | `props` | Página do painel com cartões por placa e estado das lojas. |
 
 ### `searchable-multi-select.js`
 
@@ -68,10 +74,10 @@
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `Field` | 32-38 | `label, hint, control` | Campo rotulado com ajuda opcional abaixo do controle. |
-| `BundleSettings` | 41-257 | `props` | Formulário de configurações do pacote. |
-| `BundleSettings.panelFor` | 142-149 | `content` | Monta o painel de conteúdo da aba ativa com papel e rótulos. |
-| `BundleSettings.coletaPanel` | 151-171 | none | Monta os campos da aba Coleta. |
-| `BundleSettings.opcoesPanel` | 173-184 | none | Monta a subseção do interruptor na aba Opções. |
-| `BundleSettings.lojasPanel` | 186-204 | none | Monta o seletor múltiplo de lojas ativas. |
-| `BundleSettings.mercadoPanel` | 206-225 | none | Monta a seção do Mercado Livre na aba própria. |
+| `BundleSettings` | 41-264 | `props` | Formulário de configurações do pacote. |
+| `BundleSettings.panelFor` | 144-151 | `content` | Monta o painel de conteúdo da aba ativa com papel e rótulos. |
+| `BundleSettings.coletaPanel` | 153-173 | none | Monta os campos da aba Coleta. |
+| `BundleSettings.opcoesPanel` | 175-191 | none | Monta a subseção do interruptor na aba Opções. |
+| `BundleSettings.lojasPanel` | 193-211 | none | Monta o seletor múltiplo de lojas ativas. |
+| `BundleSettings.mercadoPanel` | 213-232 | none | Monta a seção do Mercado Livre na aba própria. |
 <!-- agents-index:end -->

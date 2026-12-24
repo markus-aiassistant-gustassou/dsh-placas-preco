@@ -122,6 +122,70 @@ test('última coleta gravada volta na releitura', async () => {
   });
 });
 
+const DISCOVERED_BOARD = {
+  id: 'asrock-b760m-pro-rs-d4',
+  nome: 'ASRock B760M Pro Rs D4',
+  fabricante: 'ASRock',
+  searchTerm: 'B760M PRO RS D4',
+  matchSequence: ['b760m', 'pro', 'rs'],
+  includeAny: [['ddr4'], ['d4']],
+  excludeTokens: ['ddr5'],
+};
+
+test('normalização guarda descoberta, candidatos, ignorados e data', () => {
+  const state = normalizeState({
+    version: 1,
+    discoveredBoards: [DISCOVERED_BOARD, { id: 'x' }],
+    pendingCandidates: [{
+      key: 'asrock:b760m-pro-rs',
+      nome: DISCOVERED_BOARD.nome,
+      fabricante: 'ASRock',
+      evidence: 'pagina-4-slots',
+      board: DISCOVERED_BOARD,
+      title: 'Placa Mãe ASRock B760M Pro RS/D4',
+      url: 'https://loja.local/p',
+      storeId: 'kabum',
+      pixCentavos: 85000,
+      cardCentavos: 99900,
+      storeCount: 2,
+      firstSeenAt: '2026-12-23T20:00:00.000Z',
+      lastSeenAt: '2026-12-23T20:00:00.000Z',
+    }, { key: '' }],
+    dismissedKeys: ['msi:z790-x', 'msi:z790-x', 42],
+    lastDiscoveryAt: '2026-12-23T20:00:00.000Z',
+    settings: { descobrirPlacas: false },
+  });
+  assert.equal(state.discoveredBoards.length, 1);
+  assert.equal(state.discoveredBoards[0].id, 'asrock-b760m-pro-rs-d4');
+  assert.deepEqual(state.discoveredBoards[0].matchSequence, ['b760m', 'pro', 'rs']);
+  assert.equal(state.pendingCandidates.length, 1);
+  assert.equal(state.pendingCandidates[0].evidence, 'pagina-4-slots');
+  assert.deepEqual(state.dismissedKeys, ['msi:z790-x']);
+  assert.equal(state.lastDiscoveryAt, '2026-12-23T20:00:00.000Z');
+  assert.equal(state.settings.descobrirPlacas, false);
+});
+
+test('normalização descarta data de descoberta inválida e setting não booleano', () => {
+  const state = normalizeState({ version: 1, lastDiscoveryAt: 'ontem', settings: { descobrirPlacas: 'sim' } });
+  assert.equal(state.lastDiscoveryAt, null);
+  assert.equal(state.settings.descobrirPlacas, undefined);
+});
+
+test('descoberta gravada volta na releitura', async () => {
+  await withStore(async (_dir, store) => {
+    await store.update((draft) => {
+      draft.discoveredBoards = [DISCOVERED_BOARD];
+      draft.dismissedKeys = ['msi:z790-x'];
+      draft.lastDiscoveryAt = '2026-12-23T20:00:00.000Z';
+      return draft;
+    });
+    const state = await store.read();
+    assert.equal(state.discoveredBoards[0].id, 'asrock-b760m-pro-rs-d4');
+    assert.deepEqual(state.dismissedKeys, ['msi:z790-x']);
+    assert.equal(state.lastDiscoveryAt, '2026-12-23T20:00:00.000Z');
+  });
+});
+
 test('arquivo gravado é JSON válido em disco', async () => {
   await withStore(async (dir, store) => {
     await store.update((draft) => {

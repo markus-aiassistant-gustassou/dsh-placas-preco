@@ -60,6 +60,7 @@ export function BundleSettings(props) {
         concorrencia: config.concorrencia ?? 3,
         chromiumPath: config.chromiumPath ?? '',
         usarNavegador: config.usarNavegador !== false,
+        descobrirPlacas: config.descobrirPlacas !== false,
       });
       setStores(config.stores ?? []);
       const active = Array.isArray(config.lojasAtivas) && config.lojasAtivas.length > 0 ? new Set(config.lojasAtivas) : null;
@@ -120,6 +121,7 @@ export function BundleSettings(props) {
           concorrencia: Number(form.concorrencia),
           chromiumPath: form.chromiumPath,
           usarNavegador: form.usarNavegador === true,
+          descobrirPlacas: form.descobrirPlacas === true,
           lojasAtivas: Object.keys(checked).filter((id) => checked[id]),
         },
       });
@@ -178,6 +180,11 @@ export function BundleSettings(props) {
           checked: form.usarNavegador === true,
           label: t('allowBrowser'),
           onChange: () => setForm((current) => ({ ...current, usarNavegador: current.usarNavegador !== true })),
+        })),
+        Field(t('discoverToggle'), t('discoverToggleHint'), h(Switch, {
+          checked: form.descobrirPlacas === true,
+          label: t('discoverToggle'),
+          onChange: () => setForm((current) => ({ ...current, descobrirPlacas: current.descobrirPlacas !== true })),
         })),
       ),
     );

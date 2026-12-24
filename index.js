@@ -15,7 +15,9 @@ import { join } from 'node:path';
 
 import { collectAll } from './lib/collect.js';
 import { Config, resolveConfig } from './lib/config.js';
+import { discoverBoards, discoveryDue, mergeCandidates } from './lib/discover.js';
 import { fetchBrowser, fetchDirect } from './lib/fetch-page.js';
+import { classifyDiscoveryTitle } from './lib/modelo.js';
 import { createMlAuth, REDIRECT_URI, searchBoard } from './lib/adapters/mercadolivre.js';
 import { createRoutes, PREFIX, RouteError } from './lib/routes.js';
 import { normalizeSettings, openStateStore } from './lib/state.js';
@@ -111,6 +113,7 @@ export function apply(ctx, applied) {
       timeoutBrowserSegundos: merged.timeoutBrowserSegundos,
       chromiumPath: merged.chromiumPath,
       usarNavegador: merged.usarNavegador,
+      descobrirPlacas: merged.descobrirPlacas !== false,
       concorrencia: merged.concorrencia,
       lojasAtivas: Array.isArray(merged.lojasAtivas) ? merged.lojasAtivas : undefined,
       directTimeoutMs: merged.timeoutDirectSegundos * 1000,
@@ -137,7 +140,20 @@ export function apply(ctx, applied) {
 
   async function getState() {
     const state = await store.read();
-    return { ...state, boards: catalog.boards, stores: catalog.stores };
+    return { ...state, boards: combinedBoards(state), stores: catalog.stores };
+  }
+
+  /**
+   * Catálogo fixo mais placas descobertas já aprovadas, sem repetir id.
+   * @param {object} state
+   */
+  function combinedBoards(state) {
+    const byId = new Map();
+    for (const board of catalog.boards) byId.set(board.id, board);
+    for (const board of state.discoveredBoards ?? []) {
+      if (!byId.has(board.id)) byId.set(board.id, board);
+    }
+    return [...byId.values()];
   }
 
   async function applyTarget(boardId, centavos) {
@@ -179,6 +195,28 @@ export function apply(ctx, applied) {
         mlCollect,
         previousOffers: state.offers,
       });
+      let discovery = null;
+      if (replaceAll && settings.descobrirPlacas !== false && discoveryDue(state.lastDiscoveryAt, Date.now())) {
+        try {
+          discovery = await discoverBoards({
+            stores: catalog.stores,
+            settings: {
+              directTimeoutMs: settings.directTimeoutMs,
+              browserTimeoutMs: settings.browserTimeoutMs,
+              allowBrowser: settings.allowBrowser,
+              concurrency: settings.concurrency,
+              activeStores: settings.activeStores,
+            },
+            fetchDirect: (url, opts) => fetchDirect(url, opts),
+            fetchBrowser: (url, opts) => fetchBrowser(url, { ...opts, chromiumPath: settings.chromiumPath }),
+            now: () => new Date().toISOString(),
+          });
+      } catch (error) {
+          logger?.warn?.(`descoberta falhou: ${error?.message ?? error}`);
+        }
+      }
+      let discoveredCount = 0;
+      let finalCollectedAt = result.collectedAt;
       await store.update((draft) => {
         if (replaceAll) {
           draft.offers = result.offers;
@@ -197,23 +235,82 @@ export function apply(ctx, applied) {
         }
         draft.history = [...draft.history, ...result.snapshots];
         draft.lastCollectedAt = result.collectedAt;
+        if (discovery) {
+          draft.pendingCandidates = mergeCandidates(draft.pendingCandidates, discovery.candidates, {
+            knownBoards: combinedBoards(draft),
+            dismissedKeys: draft.dismissedKeys,
+            nowIso: discovery.at,
+          });
+          discoveredCount = draft.pendingCandidates.length;
+          draft.lastCollectedAt = discovery.at;
+          finalCollectedAt = discovery.at;
+          if ((discovery.respondedStores ?? 0) > 0) draft.lastDiscoveryAt = discovery.at;
+        }
         return draft;
       });
-      return { offers: result.offers.length, collectedAt: result.collectedAt, stores: result.storeStatus };
+      return {
+        offers: result.offers.length,
+        collectedAt: finalCollectedAt,
+        stores: result.storeStatus,
+        discovered: discoveredCount,
+      };
     } finally {
       collecting = false;
     }
   }
 
   async function refresh() {
-    return collectAndStore(catalog.boards, true);
+    const state = await store.read();
+    return collectAndStore(combinedBoards(state), true);
   }
 
   /** Coleta uma placa só e grava o resultado sobre as ofertas dela. @param {string} boardId */
   async function refreshBoard(boardId) {
-    const board = catalog.boards.find((item) => item.id === boardId);
+    const state = await store.read();
+    const board = combinedBoards(state).find((item) => item.id === boardId);
     if (!board) throw new RouteError(400, 'bad-request', 'placa desconhecida');
     return collectAndStore([board], false);
+  }
+
+  /** Aprova uma candidata e passa a acompanhar a placa dela. @param {string} key */
+  async function addDiscovered(key) {
+    return store.update((draft) => {
+      const candidate = draft.pendingCandidates.find((item) => item.key === key);
+      if (!candidate) throw new RouteError(404, 'not-found', 'candidata não encontrada');
+      if (!draft.discoveredBoards.some((board) => board.id === candidate.board.id)) {
+        draft.discoveredBoards = [...draft.discoveredBoards, candidate.board];
+      }
+      draft.pendingCandidates = draft.pendingCandidates.filter((item) => item.key !== key);
+      return draft;
+    });
+  }
+
+  /** Ignora uma candidata para ela não voltar a aparecer. @param {string} key */
+  async function dismissDiscovered(key) {
+    return store.update((draft) => {
+      const candidate = draft.pendingCandidates.find((item) => item.key === key);
+      if (!candidate) throw new RouteError(404, 'not-found', 'candidata não encontrada');
+      draft.pendingCandidates = draft.pendingCandidates.filter((item) => item.key !== key);
+      if (!draft.dismissedKeys.includes(key)) draft.dismissedKeys = [...draft.dismissedKeys, key];
+      return draft;
+    });
+  }
+
+  /** Remove uma placa descoberta já aprovada do acompanhamento. @param {string} boardId */
+  async function removeDiscovered(boardId) {
+    return store.update((draft) => {
+      const removed = draft.discoveredBoards.find((board) => board.id === boardId);
+      if (!removed) {
+        throw new RouteError(404, 'not-found', 'placa descoberta não encontrada');
+      }
+      draft.discoveredBoards = draft.discoveredBoards.filter((board) => board.id !== boardId);
+      delete draft.targets[boardId];
+      const classified = classifyDiscoveryTitle(removed.nome);
+      if (classified && !draft.dismissedKeys.includes(classified.key)) {
+        draft.dismissedKeys = [...draft.dismissedKeys, classified.key];
+      }
+      return draft;
+    });
   }
 
   const handler = createRoutes({
@@ -226,6 +323,9 @@ export function apply(ctx, applied) {
     applyTarget,
     refresh,
     refreshBoard,
+    addDiscovered,
+    dismissDiscovered,
+    removeDiscovered,
     mlStatus: () => mlAuth.status(),
     mlSaveCredentials,
     mlExchange,

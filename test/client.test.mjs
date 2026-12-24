@@ -141,6 +141,22 @@ test('bundle avisa o término da pesquisa e mostra a última consulta', () => {
   assert.match(code, /finishedMsg/);
 });
 
+test('bundle mostra candidatas de descoberta e interruptor nas configurações', () => {
+  const code = readFileSync(distPath, 'utf8');
+  const locales = readFileSync(localesPath, 'utf8');
+  assert.match(locales, /Placas novas encontradas/);
+  assert.match(locales, /Adicionar ao painel/);
+  assert.match(locales, /Descobrir placas novas/);
+  assert.match(locales, /anúncio não confirma os 4 slots/);
+  assert.match(code, /discoveredTitle/);
+  assert.match(code, /discovered-add/);
+  assert.match(code, /discovered-dismiss/);
+  assert.match(code, /discovered-remove/);
+  assert.match(code, /evidenceProbable/);
+  assert.match(code, /discoverToggle/);
+  assert.match(code, /removeBoard/);
+});
+
 test('cartão tem menu de ofertas e gráfico de histórico no bundle', () => {
   const code = readFileSync(distPath, 'utf8');
   assert.match(code, /aria-expanded/);

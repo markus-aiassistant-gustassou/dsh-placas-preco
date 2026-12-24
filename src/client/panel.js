@@ -12,6 +12,7 @@ import { Button, IconRefreshOutlineRegular, IconSettingsOutlineRegular, Input, T
 import { api, centsToInput, dailyLowestSeries, formatCollectedAt, inputToCents, inputValue, offersForBoard } from './api.js';
 import { BoardCard } from './board-card.js';
 import { PACKAGE_NAME } from './constants.js';
+import { DiscoveredSection } from './discovered.js';
 import { t } from './i18n.js';
 
 const h = React.createElement;
@@ -65,6 +66,7 @@ export function Panel(props) {
   const [expanded, setExpanded] = useState({});
   const [settingsMsg, setSettingsMsg] = useState('');
   const [finishedMsg, setFinishedMsg] = useState('');
+  const [actingKey, setActingKey] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -142,9 +144,29 @@ export function Panel(props) {
     }
   }, [drafts, load]);
 
+  const actDiscovered = useCallback(async (kind, value) => {
+    setActingKey(value);
+    try {
+      if (kind === 'remove') {
+        await api('/discovered-remove', { method: 'POST', body: { boardId: value } });
+      } else if (kind === 'add') {
+        await api('/discovered-add', { method: 'POST', body: { key: value } });
+      } else {
+        await api('/discovered-dismiss', { method: 'POST', body: { key: value } });
+      }
+      await load();
+      setFinishedMsg(kind === 'add' ? t('boardAdded') : kind === 'dismiss' ? t('boardIgnored') : t('boardRemoved'));
+    } catch (caught) {
+      setError(caught?.message ?? t('loadError'));
+    } finally {
+      setActingKey('');
+    }
+  }, [load]);
+
   const summaries = useMemo(() => {
     if (!data) return [];
     const storesById = new Map((data.stores ?? []).map((store) => [store.id, store]));
+    const discoveredIds = new Set((data.discoveredBoards ?? []).map((board) => board.id));
     const byBoard = new Map();
     for (const offer of data.offers ?? []) {
       const current = byBoard.get(offer.boardId);
@@ -175,6 +197,7 @@ export function Panel(props) {
           series: dailyLowestSeries(data.history ?? [], board.id, 30),
           expanded: Boolean(expanded[board.id]),
           storesById,
+          discovered: discoveredIds.has(board.id),
           price: best ? best.pixCentavos ?? best.cardCentavos : null,
         };
       })
@@ -259,11 +282,19 @@ export function Panel(props) {
     if ((data.offers ?? []).length === 0 && Object.keys(data.storeStatus ?? {}).length === 0) {
       children.push(h('p', { key: 'norun', style: { fontSize: 13 } }, t('noRunYet')));
     }
+    children.push(DiscoveredSection({
+      candidates: data.pendingCandidates ?? [],
+      storesById: new Map((data.stores ?? []).map((store) => [store.id, store])),
+      busy: busy || Boolean(actingKey),
+      onAdd: (key) => void actDiscovered('add', key),
+      onDismiss: (key) => void actDiscovered('dismiss', key),
+    }));
     for (const summary of summaries) {
       children.push(BoardCard(summary.board, summary, {
         saving: savingTarget,
-        boardBusy: busy || refreshingBoardId !== null,
+        boardBusy: busy || refreshingBoardId !== null || Boolean(actingKey),
         onRefreshBoard: (boardId) => void refreshBoard(boardId),
+        onRemoveBoard: (boardId) => void actDiscovered('remove', boardId),
         onToggleOffer: (boardId) => setExpanded((current) => ({ ...current, [boardId]: !current[boardId] })),
         onDraft: (boardId, value) => setDrafts((current) => ({ ...current, [boardId]: value })),
         onSave: (boardId) => void saveTarget(boardId, false),

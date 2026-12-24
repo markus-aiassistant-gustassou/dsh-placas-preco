@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
 
-import { createRoutes } from '../lib/routes.js';
+import { createRoutes, RouteError } from '../lib/routes.js';
 
 async function withServer(deps, fn) {
   const handler = createRoutes(deps);
@@ -43,6 +43,9 @@ function fakeDeps(overrides = {}) {
     refreshBoard: async (boardId) => ({ offers: 2, boardId, stores: {} }),
     getSettings: async () => ({ timeoutDirectSegundos: 15 }),
     applySettings: async (patch) => ({ timeoutDirectSegundos: 15, ...patch }),
+    addDiscovered: async (key) => ({ added: key }),
+    dismissDiscovered: async (key) => ({ dismissed: key }),
+    removeDiscovered: async (boardId) => ({ removed: boardId }),
     mlStatus: async () => ({ hasAppCredentials: false, connected: false, userId: null }),
     mlSaveCredentials: async () => ({ hasAppCredentials: true, connected: false, userId: null }),
     mlExchange: async (code) => ({ connected: true, userId: 9, echo: code }),
@@ -148,6 +151,55 @@ test('atualizar placa sem boardId recebe 400', async () => {
       body: JSON.stringify({}),
     });
     assert.equal(res.status, 400);
+  });
+});
+
+test('adicionar e ignorar candidata recebem a chave e devolvem o resultado', async () => {
+  await withServer(fakeDeps(), async (base) => {
+    const added = await fetch(`${base}/placas-preco/discovered-add`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ key: 'asrock:b760m-pro-rs' }),
+    });
+    assert.equal(added.status, 200);
+    assert.equal((await added.json()).added, 'asrock:b760m-pro-rs');
+
+    const dismissed = await fetch(`${base}/placas-preco/discovered-dismiss`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ key: 'msi:z790-x' }),
+    });
+    assert.equal(dismissed.status, 200);
+    assert.equal((await dismissed.json()).dismissed, 'msi:z790-x');
+
+    const removed = await fetch(`${base}/placas-preco/discovered-remove`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ boardId: 'asrock-b760m-pro-rs-d4' }),
+    });
+    assert.equal(removed.status, 200);
+    assert.equal((await removed.json()).removed, 'asrock-b760m-pro-rs-d4');
+  });
+});
+
+test('descoberta sem chave recebe 400 e candidata inexistente recebe 404', async () => {
+  await withServer(fakeDeps(), async (base) => {
+    const bad = await fetch(`${base}/placas-preco/discovered-add`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    assert.equal(bad.status, 400);
+  });
+  await withServer(fakeDeps({
+    addDiscovered: async () => { throw new RouteError(404, 'not-found', 'candidata não encontrada'); },
+  }), async (base) => {
+    const missing = await fetch(`${base}/placas-preco/discovered-add`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ key: 'nao-existe' }),
+    });
+    assert.equal(missing.status, 404);
   });
 });
 

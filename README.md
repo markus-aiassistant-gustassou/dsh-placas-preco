@@ -4,6 +4,8 @@ Plugin do DSH que acompanha preços de placas-mãe LGA 1700 com 4 slots DDR4 nas
 
 A coleta roda no servidor do DSH quando você aperta atualizar no painel: primeiro leitura direta da página e, quando a loja responde 403, leitura pelo Chromium em modo sem tela. Nenhuma loja recebe login, senha ou resolve tela de verificação por automação. Mercado Livre entra pela API oficial depois que o usuário conecta um aplicativo de desenvolvedor na seção Mercado Livre das configurações, com as credenciais guardadas no cofre de credenciais do DSH.
 
+Na coleta completa, no máximo uma vez por dia, o plugin também procura modelos LGA 1700 com 4 slots DDR4 fora do catálogo e mostra os candidatos na seção "Placas novas encontradas" do painel. Nada entra sozinho: você adiciona ou ignora cada candidata, e as aprovadas passam a ser acompanhadas nas coletas seguintes guardadas no estado do painel. As linhas H610 ficam fora da descoberta porque quase todos os modelos têm 2 slots, e o Mercado Livre não participa da descoberta nesta versão.
+
 A interface é só em português por escopo do plugin, voltado ao mercado brasileiro.
 
 ## Desenvolvimento

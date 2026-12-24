@@ -7,7 +7,13 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `fixture` | 11-11 | `name` | Lê uma fixture de página de loja para os testes. |
+| `fixture` | 12-12 | `name` | Lê uma fixture de página de loja para os testes. |
+
+### `discover.test.mjs`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `listingCard` | 37-39 | `href, title, pix, card` | Monta um cartão de listagem falso com título e preços. |
 
 ### `mercadolivre.test.mjs`
 
@@ -24,7 +30,7 @@
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `withServer` | 7-19 | `deps, fn` | Sobe servidor HTTP temporário com as rotas falsas e fecha no fim. |
-| `fakeDeps` | 23-51 | `overrides = {}` | Monta dependências falsas em memória para testar as rotas. |
+| `fakeDeps` | 23-54 | `overrides = {}` | Monta dependências falsas em memória para testar as rotas. |
 
 ### `state.test.mjs`
 

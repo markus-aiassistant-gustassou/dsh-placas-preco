@@ -96,6 +96,18 @@ var pt = {
   refreshBoard: "Atualizar placa",
   boardRefreshed: "Placa atualizada.",
   boardFinished: "Placa atualizada \xE0s",
+  discoveredTitle: "Placas novas encontradas",
+  discoveredHint: "A coleta encontrou modelos LGA 1700 DDR4 fora do cat\xE1logo. Confira os 4 slots antes de adicionar.",
+  addBoard: "Adicionar ao painel",
+  ignoreBoard: "Ignorar",
+  boardAdded: "Placa adicionada ao painel.",
+  boardIgnored: "Placa ignorada.",
+  boardRemoved: "Placa removida do painel.",
+  discoveredTag: "descoberta autom\xE1tica",
+  removeBoard: "Remover",
+  evidenceTitle4: "an\xFAncio declara 4 slots",
+  evidencePage4: "p\xE1gina do produto declara 4 slots",
+  evidenceProbable: "an\xFAncio n\xE3o confirma os 4 slots; conferir antes de adicionar",
   lastGoodAt: "\xFAltimo pre\xE7o bom",
   storeStates: "Estado das lojas",
   statusOk: "Pre\xE7os coletados",
@@ -121,6 +133,8 @@ var pt = {
   chromiumHint: "Deixe vazio para usar o Chromium encontrado no cache do Playwright.",
   allowBrowser: "Permitir fallback pelo navegador",
   allowBrowserHint: "Quando a loja bloquear a leitura direta, abrir a p\xE1gina no Chromium.",
+  discoverToggle: "Descobrir placas novas automaticamente",
+  discoverToggleHint: "Na coleta completa, procura modelos LGA 1700 DDR4 fora do cat\xE1logo, no m\xE1ximo uma vez por dia. Nada entra no painel sem a sua aprova\xE7\xE3o.",
   activeStores: "Lojas ativas",
   searchStores: "Buscar loja",
   noStoresMatch: "Nenhuma loja com esse nome",
@@ -148,8 +162,8 @@ var pt = {
 };
 
 // src/client/panel.js
-var import_react2 = __toESM(require("react"), 1);
-var import_client2 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var import_react3 = __toESM(require("react"), 1);
+var import_client3 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/api.js
 function endpoint(path) {
@@ -286,7 +300,7 @@ function sparklinePoints(series) {
   }).join(" ");
 }
 function BoardCard(board, summary, actions) {
-  const { best, target, draft, msg, storesById, boardOffers = [], series = [], expanded = false } = summary;
+  const { best, target, draft, msg, storesById, boardOffers = [], series = [], expanded = false, discovered = false } = summary;
   const bestStore = best ? storesById.get(best.storeId) : void 0;
   const bestPrice = best ? best.pixCentavos ?? best.cardCentavos : null;
   const below = target !== null && bestPrice !== null && bestPrice < target;
@@ -294,7 +308,12 @@ function BoardCard(board, summary, actions) {
     h(
       "div",
       { key: "head", style: { display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline" } },
-      h("span", { style: { fontWeight: 600, fontSize: 15 } }, board.nome),
+      h(
+        "span",
+        { style: { fontWeight: 600, fontSize: 15 } },
+        board.nome,
+        discovered ? h("span", { style: { color: "var(--dsw-alias-label-secondary)", fontWeight: 400, fontSize: 11, marginLeft: 8 } }, t("discoveredTag")) : null
+      ),
       below ? h("span", { style: { color: "var(--dsw-alias-state-business-primary)", fontWeight: 700, fontSize: 12 } }, t("belowTarget")) : null
     ),
     h("div", { key: "make", style: { color: "var(--dsw-alias-label-secondary)", fontSize: 12, marginTop: 2 } }, board.fabricante)
@@ -445,7 +464,8 @@ function BoardCard(board, summary, actions) {
       ),
       h(import_client.Button, { onClick: () => actions.onSave(board.id), disabled: actions.saving }, t("save")),
       target !== null ? h(import_client.Button, { variant: "ghost", onClick: () => actions.onClear(board.id), disabled: actions.saving }, t("clearTarget")) : null,
-      h(import_client.Button, { variant: "ghost", onClick: () => actions.onRefreshBoard(board.id), disabled: actions.boardBusy }, t("refreshBoard"))
+      h(import_client.Button, { variant: "ghost", onClick: () => actions.onRefreshBoard(board.id), disabled: actions.boardBusy }, t("refreshBoard")),
+      discovered ? h(import_client.Button, { variant: "ghost", onClick: () => actions.onRemoveBoard?.(board.id), disabled: actions.boardBusy }, t("removeBoard")) : null
     )
   );
   if (msg?.text) {
@@ -463,17 +483,76 @@ function BoardCard(board, summary, actions) {
   }, children);
 }
 
-// src/client/panel.js
+// src/client/discovered.js
+var import_react2 = __toESM(require("react"), 1);
+var import_client2 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 var h2 = import_react2.default.createElement;
-var { useCallback, useEffect, useMemo, useState } = import_react2.default;
-var RefreshIcon = import_client2.IconRefreshOutlineRegular || import_client2.IconSettingsOutlineRegular;
-function PanelIcon() {
+var EVIDENCE_KEYS = {
+  "titulo-4-slots": "evidenceTitle4",
+  "pagina-4-slots": "evidencePage4"
+};
+function DiscoveredSection(props) {
+  const candidates = props?.candidates ?? [];
+  if (candidates.length === 0) return null;
+  const storesById = props.storesById ?? /* @__PURE__ */ new Map();
+  const busy = Boolean(props.busy);
+  const rows = candidates.map((candidate, index) => {
+    const store = storesById.get(candidate.storeId);
+    const price = candidate.pixCentavos ?? candidate.cardCentavos;
+    const evidenceKey = EVIDENCE_KEYS[candidate.evidence] ?? "evidenceProbable";
+    return h2(
+      "div",
+      {
+        key: candidate.key,
+        style: {
+          display: "flex",
+          justifyContent: "space-between",
+          gap: 8,
+          flexWrap: "wrap",
+          padding: "8px 0",
+          borderTop: index > 0 ? "1px solid var(--dsw-alias-border-l1)" : void 0
+        }
+      },
+      h2(
+        "div",
+        null,
+        h2("div", { style: { fontSize: 13, fontWeight: 600 } }, candidate.nome),
+        h2(
+          "div",
+          { style: { fontSize: 12, color: "var(--dsw-alias-label-secondary)", marginTop: 2 } },
+          `${store ? store.nome : candidate.storeId} \xB7 ${formatBRL(price)}`
+        ),
+        h2("div", { style: { fontSize: 12, color: "var(--dsw-alias-label-secondary)" } }, t(evidenceKey)),
+        candidate.url ? h2("a", { href: candidate.url, target: "_blank", rel: "noreferrer", style: { fontSize: 12 } }, t("viewOffer")) : null
+      ),
+      h2(
+        "div",
+        { style: { display: "flex", gap: 8, alignItems: "flex-start" } },
+        h2(import_client2.Button, { onClick: () => props.onAdd(candidate.key), disabled: busy }, t("addBoard")),
+        h2(import_client2.Button, { variant: "ghost", onClick: () => props.onDismiss(candidate.key), disabled: busy }, t("ignoreBoard"))
+      )
+    );
+  });
   return h2(
+    "section",
+    { key: "discovered", style: { marginTop: 14, marginBottom: 12 } },
+    h2("h2", { style: { fontSize: 14, margin: "0 0 4px" } }, t("discoveredTitle")),
+    h2("p", { style: { margin: "0 0 6px", color: "var(--dsw-alias-label-secondary)", fontSize: 12 } }, t("discoveredHint")),
+    rows
+  );
+}
+
+// src/client/panel.js
+var h3 = import_react3.default.createElement;
+var { useCallback, useEffect, useMemo, useState } = import_react3.default;
+var RefreshIcon = import_client3.IconRefreshOutlineRegular || import_client3.IconSettingsOutlineRegular;
+function PanelIcon() {
+  return h3(
     "svg",
     { viewBox: "0 0 64 64", width: 22, height: 22, "aria-hidden": true, style: { display: "block" } },
-    h2("rect", { x: 6, y: 10, width: 52, height: 44, rx: 4, fill: "none", stroke: "currentColor", strokeWidth: 3 }),
-    h2("rect", { x: 14, y: 18, width: 18, height: 12, fill: "none", stroke: "currentColor", strokeWidth: 3 }),
-    h2("path", { d: "M40 18h10M14 42h36M14 48h24", stroke: "currentColor", strokeWidth: 3, strokeLinecap: "round" })
+    h3("rect", { x: 6, y: 10, width: 52, height: 44, rx: 4, fill: "none", stroke: "currentColor", strokeWidth: 3 }),
+    h3("rect", { x: 14, y: 18, width: 18, height: 12, fill: "none", stroke: "currentColor", strokeWidth: 3 }),
+    h3("path", { d: "M40 18h10M14 42h36M14 48h24", stroke: "currentColor", strokeWidth: 3, strokeLinecap: "round" })
   );
 }
 function openSettings(ctx) {
@@ -509,6 +588,7 @@ function Panel(props) {
   const [expanded, setExpanded] = useState({});
   const [settingsMsg, setSettingsMsg] = useState("");
   const [finishedMsg, setFinishedMsg] = useState("");
+  const [actingKey, setActingKey] = useState("");
   const load = useCallback(async () => {
     try {
       const state = await api("/state");
@@ -580,9 +660,28 @@ function Panel(props) {
       setSavingTarget(false);
     }
   }, [drafts, load]);
+  const actDiscovered = useCallback(async (kind, value) => {
+    setActingKey(value);
+    try {
+      if (kind === "remove") {
+        await api("/discovered-remove", { method: "POST", body: { boardId: value } });
+      } else if (kind === "add") {
+        await api("/discovered-add", { method: "POST", body: { key: value } });
+      } else {
+        await api("/discovered-dismiss", { method: "POST", body: { key: value } });
+      }
+      await load();
+      setFinishedMsg(kind === "add" ? t("boardAdded") : kind === "dismiss" ? t("boardIgnored") : t("boardRemoved"));
+    } catch (caught) {
+      setError(caught?.message ?? t("loadError"));
+    } finally {
+      setActingKey("");
+    }
+  }, [load]);
   const summaries = useMemo(() => {
     if (!data) return [];
     const storesById = new Map((data.stores ?? []).map((store) => [store.id, store]));
+    const discoveredIds = new Set((data.discoveredBoards ?? []).map((board) => board.id));
     const byBoard = /* @__PURE__ */ new Map();
     for (const offer of data.offers ?? []) {
       const current = byBoard.get(offer.boardId);
@@ -611,6 +710,7 @@ function Panel(props) {
         series: dailyLowestSeries(data.history ?? [], board.id, 30),
         expanded: Boolean(expanded[board.id]),
         storesById,
+        discovered: discoveredIds.has(board.id),
         price: best ? best.pixCentavos ?? best.cardCentavos : null
       };
     }).sort((a, b) => {
@@ -620,28 +720,28 @@ function Panel(props) {
       return a.board.nome.localeCompare(b.board.nome);
     });
   }, [data, drafts, messages, expanded, query]);
-  const headerActions = h2(
+  const headerActions = h3(
     "div",
     { style: { display: "flex", alignItems: "center", gap: 8, flexShrink: 0 } },
-    h2(
-      import_client2.Tooltip,
+    h3(
+      import_client3.Tooltip,
       { label: busy ? t("refreshing") : t("refresh"), side: "bottom" },
-      h2(import_client2.Button, {
+      h3(import_client3.Button, {
         variant: "ghost",
         "aria-label": busy ? t("refreshing") : t("refresh"),
         disabled: busy,
-        icon: h2(RefreshIcon, { size: 18 }),
+        icon: h3(RefreshIcon, { size: 18 }),
         onClick: () => void refresh()
       })
     ),
-    h2(
-      import_client2.Tooltip,
+    h3(
+      import_client3.Tooltip,
       { label: t("openSettings"), side: "bottom" },
-      h2(import_client2.Button, {
+      h3(import_client3.Button, {
         variant: "ghost",
         "aria-label": t("openSettings"),
         "data-plugin-settings-shortcut": true,
-        icon: h2(import_client2.IconSettingsOutlineRegular, { size: 18 }),
+        icon: h3(import_client3.IconSettingsOutlineRegular, { size: 18 }),
         onClick: () => {
           if (!openSettings(appCtx)) setSettingsMsg(t("settingsUnavailable"));
         }
@@ -650,47 +750,47 @@ function Panel(props) {
   );
   const lastConsultation = data ? formatCollectedAt(data.lastCollectedAt) : "";
   const children = [
-    h2(
+    h3(
       "div",
       { key: "header", style: { display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" } },
-      h2(
+      h3(
         "div",
         null,
-        h2("h1", { style: { fontSize: 18, margin: "0 0 4px" } }, t("title")),
-        h2("p", { style: { margin: 0, color: "var(--dsw-alias-label-secondary)", fontSize: 13 } }, t("subtitle")),
-        lastConsultation ? h2("p", { style: { margin: "4px 0 0", color: "var(--dsw-alias-label-secondary)", fontSize: 12 } }, `${t("lastRun")}: ${lastConsultation}`) : null
+        h3("h1", { style: { fontSize: 18, margin: "0 0 4px" } }, t("title")),
+        h3("p", { style: { margin: 0, color: "var(--dsw-alias-label-secondary)", fontSize: 13 } }, t("subtitle")),
+        lastConsultation ? h3("p", { style: { margin: "4px 0 0", color: "var(--dsw-alias-label-secondary)", fontSize: 12 } }, `${t("lastRun")}: ${lastConsultation}`) : null
       ),
       headerActions
     )
   ];
   if (settingsMsg) {
-    children.push(h2("p", { key: "settingsmsg", role: "status", style: { color: "var(--dsw-alias-state-error-primary)", fontSize: 13 } }, settingsMsg));
+    children.push(h3("p", { key: "settingsmsg", role: "status", style: { color: "var(--dsw-alias-state-error-primary)", fontSize: 13 } }, settingsMsg));
   }
   if (busy) {
-    children.push(h2("p", { key: "busy", role: "status", style: { fontSize: 13 } }, t("collectingHint")));
+    children.push(h3("p", { key: "busy", role: "status", style: { fontSize: 13 } }, t("collectingHint")));
   }
   if (!busy && finishedMsg) {
-    children.push(h2("p", { key: "finished", role: "status", style: { fontSize: 13, marginTop: 8 } }, finishedMsg));
+    children.push(h3("p", { key: "finished", role: "status", style: { fontSize: 13, marginTop: 8 } }, finishedMsg));
   }
   if (error) {
     children.push(
-      h2(
+      h3(
         "div",
         { key: "error", role: "alert", style: { marginTop: 10 } },
-        h2("span", { style: { color: "var(--dsw-alias-state-error-primary)", fontSize: 13 } }, `${t("loadError")} ${error}`),
-        h2(import_client2.Button, { variant: "ghost", onClick: () => void load(), style: { marginLeft: 8 } }, t("retry"))
+        h3("span", { style: { color: "var(--dsw-alias-state-error-primary)", fontSize: 13 } }, `${t("loadError")} ${error}`),
+        h3(import_client3.Button, { variant: "ghost", onClick: () => void load(), style: { marginLeft: 8 } }, t("retry"))
       )
     );
   }
   if (!data && !error) {
-    children.push(h2("p", { key: "loading", style: { marginTop: 16 } }, t("loading")));
+    children.push(h3("p", { key: "loading", style: { marginTop: 16 } }, t("loading")));
   }
   if (data) {
     children.push(
-      h2(
+      h3(
         "div",
         { key: "search", style: { marginTop: 14, marginBottom: 12 } },
-        h2(import_client2.Input, {
+        h3(import_client3.Input, {
           value: query,
           placeholder: t("searchPlaceholder"),
           "aria-label": t("searchPlaceholder"),
@@ -699,13 +799,21 @@ function Panel(props) {
       )
     );
     if ((data.offers ?? []).length === 0 && Object.keys(data.storeStatus ?? {}).length === 0) {
-      children.push(h2("p", { key: "norun", style: { fontSize: 13 } }, t("noRunYet")));
+      children.push(h3("p", { key: "norun", style: { fontSize: 13 } }, t("noRunYet")));
     }
+    children.push(DiscoveredSection({
+      candidates: data.pendingCandidates ?? [],
+      storesById: new Map((data.stores ?? []).map((store) => [store.id, store])),
+      busy: busy || Boolean(actingKey),
+      onAdd: (key) => void actDiscovered("add", key),
+      onDismiss: (key) => void actDiscovered("dismiss", key)
+    }));
     for (const summary of summaries) {
       children.push(BoardCard(summary.board, summary, {
         saving: savingTarget,
-        boardBusy: busy || refreshingBoardId !== null,
+        boardBusy: busy || refreshingBoardId !== null || Boolean(actingKey),
         onRefreshBoard: (boardId) => void refreshBoard(boardId),
+        onRemoveBoard: (boardId) => void actDiscovered("remove", boardId),
         onToggleOffer: (boardId) => setExpanded((current) => ({ ...current, [boardId]: !current[boardId] })),
         onDraft: (boardId, value) => setDrafts((current) => ({ ...current, [boardId]: value })),
         onSave: (boardId) => void saveTarget(boardId, false),
@@ -720,18 +828,18 @@ function Panel(props) {
     const storeRows = (data.stores ?? []).map((store) => {
       const status = data.storeStatus?.[store.id];
       const label = store.id === "mercadolivre" && status?.status === "blocked" ? `${store.nome}: ${t("statusBlocked")}. ${t("blockedApiV2")}` : `${store.nome}: ${status?.status === "ok" ? `${t("statusOk")} (${status.via === "api" ? t("viaApi") : status.via === "browser" ? t("viaBrowser") : t("viaDirect")})` : status?.status === "blocked" ? t("statusBlocked") : status?.status === "error" ? `${t("statusError")}${status.reason ? ` (${status.reason})` : ""}${lastGoodByStore.get(store.id) ? ` \xB7 ${t("lastGoodAt")} ${formatCollectedAt(lastGoodByStore.get(store.id))}` : ""}` : status?.status === "empty" ? t("statusEmpty") : t("noRunYet")}`;
-      return h2("div", { key: store.id, style: { fontSize: 13, padding: "3px 0" } }, label);
+      return h3("div", { key: store.id, style: { fontSize: 13, padding: "3px 0" } }, label);
     });
     children.push(
-      h2(
+      h3(
         "section",
         { key: "stores", style: { marginTop: 16 } },
-        h2("h2", { style: { fontSize: 14, margin: "0 0 6px" } }, t("storeStates")),
+        h3("h2", { style: { fontSize: 14, margin: "0 0 6px" } }, t("storeStates")),
         storeRows
       )
     );
   }
-  return h2("main", {
+  return h3("main", {
     style: {
       padding: 16,
       color: "var(--dsw-alias-label-primary)",
@@ -745,8 +853,8 @@ function Panel(props) {
 }
 
 // src/client/settings.js
-var import_react3 = __toESM(require("react"), 1);
-var import_client3 = require("@deepseek-ai/dsh-client-ui-primitives/client");
+var import_react4 = __toESM(require("react"), 1);
+var import_client4 = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // src/client/searchable-multi-select.js
 function filterOptions(options, query) {
@@ -757,8 +865,8 @@ function filterOptions(options, query) {
 function normalize(value) {
   return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
 }
-function createSearchableMultiSelect({ React: React5, Input: Input4, Checkbox: Checkbox2, Button: Button4 }) {
-  const h5 = React5.createElement;
+function createSearchableMultiSelect({ React: React6, Input: Input4, Checkbox: Checkbox2, Button: Button5 }) {
+  const h6 = React6.createElement;
   function SearchableMultiSelect2({
     label,
     values,
@@ -771,10 +879,10 @@ function createSearchableMultiSelect({ React: React5, Input: Input4, Checkbox: C
     clearLabel,
     disabled = false
   }) {
-    const [open, setOpen] = React5.useState(false);
-    const [query, setQuery] = React5.useState("");
-    const rootRef = React5.useRef(null);
-    const inputRef = React5.useRef(null);
+    const [open, setOpen] = React6.useState(false);
+    const [query, setQuery] = React6.useState("");
+    const rootRef = React6.useRef(null);
+    const inputRef = React6.useRef(null);
     const selectedSet = new Set(values);
     const selectedOptions = options.filter((option) => selectedSet.has(option.value));
     const visible = filterOptions(options, query);
@@ -782,7 +890,7 @@ function createSearchableMultiSelect({ React: React5, Input: Input4, Checkbox: C
       setOpen(false);
       setQuery("");
     }
-    React5.useEffect(() => {
+    React6.useEffect(() => {
       if (!open) return void 0;
       function onPointerDown(event) {
         if (rootRef.current !== null && event.target instanceof Node && !rootRef.current.contains(event.target)) {
@@ -804,8 +912,8 @@ function createSearchableMultiSelect({ React: React5, Input: Input4, Checkbox: C
       const next = selectedSet.has(optionValue) ? values.filter((item) => item !== optionValue) : [...values, optionValue];
       onChange(next);
     }
-    const trigger = h5(
-      Button4,
+    const trigger = h6(
+      Button5,
       {
         "aria-label": label,
         "aria-haspopup": "true",
@@ -819,21 +927,21 @@ function createSearchableMultiSelect({ React: React5, Input: Input4, Checkbox: C
       },
       selectedOptions.length === 0 ? placeholder : summary(selectedOptions)
     );
-    const panel = open ? h5(
+    const panel = open ? h6(
       "div",
       { role: "group", "aria-label": label, style: panelStyle },
-      h5(Input4, {
+      h6(Input4, {
         ref: inputRef,
         value: query,
         onChange: (event) => setQuery(event.target.value),
         placeholder: searchLabel,
         "aria-label": searchLabel
       }),
-      visible.length === 0 ? h5("p", { role: "status", style: emptyStyle }, emptyMessage) : h5(
+      visible.length === 0 ? h6("p", { role: "status", style: emptyStyle }, emptyMessage) : h6(
         "div",
         { style: optionsStyle },
         visible.map(
-          (option) => h5(Checkbox2, {
+          (option) => h6(Checkbox2, {
             key: String(option.value),
             label: option.label,
             checked: selectedSet.has(option.value),
@@ -842,11 +950,11 @@ function createSearchableMultiSelect({ React: React5, Input: Input4, Checkbox: C
           })
         )
       ),
-      h5(
+      h6(
         "div",
         { style: footerStyle },
-        h5(
-          Button4,
+        h6(
+          Button5,
           {
             variant: "ghost",
             disabled: values.length === 0,
@@ -857,14 +965,14 @@ function createSearchableMultiSelect({ React: React5, Input: Input4, Checkbox: C
         )
       )
     ) : null;
-    return h5(
+    return h6(
       "div",
       {
         ref: rootRef,
         style: fieldStyle,
         "data-searchable-multi-select": true
       },
-      h5("span", { style: labelStyle }, label),
+      h6("span", { style: labelStyle }, label),
       trigger,
       panel
     );
@@ -914,16 +1022,16 @@ var clearStyle = {
 };
 
 // src/client/settings.js
-var h3 = import_react3.default.createElement;
-var { useCallback: useCallback2, useEffect: useEffect2, useState: useState2 } = import_react3.default;
-var SearchableMultiSelect = createSearchableMultiSelect({ React: import_react3.default, Input: import_client3.Input, Checkbox: import_client3.Checkbox, Button: import_client3.Button });
+var h4 = import_react4.default.createElement;
+var { useCallback: useCallback2, useEffect: useEffect2, useState: useState2 } = import_react4.default;
+var SearchableMultiSelect = createSearchableMultiSelect({ React: import_react4.default, Input: import_client4.Input, Checkbox: import_client4.Checkbox, Button: import_client4.Button });
 function Field(label, hint, control) {
-  return h3(
+  return h4(
     "label",
     { style: { display: "flex", flexDirection: "column", gap: 6, fontSize: 13, marginBottom: 14 } },
-    h3("span", { style: { fontWeight: 600 } }, label),
+    h4("span", { style: { fontWeight: 600 } }, label),
     control,
-    hint ? h3("span", { style: { color: "var(--dsw-alias-label-secondary)", fontSize: 12 } }, hint) : null
+    hint ? h4("span", { style: { color: "var(--dsw-alias-label-secondary)", fontSize: 12 } }, hint) : null
   );
 }
 function BundleSettings(props) {
@@ -946,7 +1054,8 @@ function BundleSettings(props) {
         timeoutBrowserSegundos: config.timeoutBrowserSegundos ?? 60,
         concorrencia: config.concorrencia ?? 3,
         chromiumPath: config.chromiumPath ?? "",
-        usarNavegador: config.usarNavegador !== false
+        usarNavegador: config.usarNavegador !== false,
+        descobrirPlacas: config.descobrirPlacas !== false
       });
       setStores(config.stores ?? []);
       const active = Array.isArray(config.lojasAtivas) && config.lojasAtivas.length > 0 ? new Set(config.lojasAtivas) : null;
@@ -1000,6 +1109,7 @@ function BundleSettings(props) {
           concorrencia: Number(form.concorrencia),
           chromiumPath: form.chromiumPath,
           usarNavegador: form.usarNavegador === true,
+          descobrirPlacas: form.descobrirPlacas === true,
           lojasAtivas: Object.keys(checked).filter((id) => checked[id])
         }
       });
@@ -1018,7 +1128,7 @@ function BundleSettings(props) {
   const activeTab = tabItems.find((item) => item.value === tab) ?? tabItems[0];
   const selectedStoreIds = Object.keys(checked).filter((id) => checked[id]);
   function panelFor(content) {
-    return h3("div", {
+    return h4("div", {
       role: "tabpanel",
       id: activeTab.panelId,
       "aria-labelledby": activeTab.id,
@@ -1027,19 +1137,19 @@ function BundleSettings(props) {
   }
   function coletaPanel() {
     return panelFor([
-      Field(t("timeoutDirect"), null, h3(import_client3.Input, {
+      Field(t("timeoutDirect"), null, h4(import_client4.Input, {
         value: String(form.timeoutDirectSegundos),
         onChange: (event) => setForm((current) => ({ ...current, timeoutDirectSegundos: inputValue(event) }))
       })),
-      Field(t("timeoutBrowser"), null, h3(import_client3.Input, {
+      Field(t("timeoutBrowser"), null, h4(import_client4.Input, {
         value: String(form.timeoutBrowserSegundos),
         onChange: (event) => setForm((current) => ({ ...current, timeoutBrowserSegundos: inputValue(event) }))
       })),
-      Field(t("concurrency"), t("concurrencyHint"), h3(import_client3.Input, {
+      Field(t("concurrency"), t("concurrencyHint"), h4(import_client4.Input, {
         value: String(form.concorrencia),
         onChange: (event) => setForm((current) => ({ ...current, concorrencia: inputValue(event) }))
       })),
-      Field(t("chromiumPath"), t("chromiumHint"), h3(import_client3.Input, {
+      Field(t("chromiumPath"), t("chromiumHint"), h4(import_client4.Input, {
         value: form.chromiumPath,
         placeholder: "/root/.cache/ms-playwright/.../chrome",
         onChange: (event) => setForm((current) => ({ ...current, chromiumPath: inputValue(event) }))
@@ -1048,21 +1158,26 @@ function BundleSettings(props) {
   }
   function opcoesPanel() {
     return panelFor(
-      h3(
+      h4(
         "section",
         null,
-        h3("h3", { style: { fontSize: 13, margin: "0 0 10px" } }, t("optionsReading")),
-        Field(t("allowBrowser"), t("allowBrowserHint"), h3(import_client3.Switch, {
+        h4("h3", { style: { fontSize: 13, margin: "0 0 10px" } }, t("optionsReading")),
+        Field(t("allowBrowser"), t("allowBrowserHint"), h4(import_client4.Switch, {
           checked: form.usarNavegador === true,
           label: t("allowBrowser"),
           onChange: () => setForm((current) => ({ ...current, usarNavegador: current.usarNavegador !== true }))
+        })),
+        Field(t("discoverToggle"), t("discoverToggleHint"), h4(import_client4.Switch, {
+          checked: form.descobrirPlacas === true,
+          label: t("discoverToggle"),
+          onChange: () => setForm((current) => ({ ...current, descobrirPlacas: current.descobrirPlacas !== true }))
         }))
       )
     );
   }
   function lojasPanel() {
     return panelFor(
-      h3(SearchableMultiSelect, {
+      h4(SearchableMultiSelect, {
         label: t("activeStores"),
         values: selectedStoreIds,
         options: stores.map((store) => ({ value: store.id, label: store.nome })),
@@ -1081,70 +1196,70 @@ function BundleSettings(props) {
   }
   function mercadoPanel() {
     return panelFor(
-      h3(
+      h4(
         "section",
         null,
-        h3("p", { style: { margin: "0 0 8px", fontSize: 13 } }, t("mlIntro")),
-        h3(
+        h4("p", { style: { margin: "0 0 8px", fontSize: 13 } }, t("mlIntro")),
+        h4(
           "p",
           { role: "status", style: { margin: "0 0 8px", fontSize: 13, fontWeight: 600 } },
           mlStatus?.connected ? `${t("mlConnected")}${mlStatus.userId ? `: ${mlStatus.userId}` : ""}` : t("mlNotConnected")
         ),
-        h3("div", { style: { fontSize: 12, color: "var(--dsw-alias-label-secondary)", marginBottom: 4 } }, t("mlRedirectLabel")),
-        h3("code", { style: { display: "block", fontSize: 12, marginBottom: 12, wordBreak: "break-all" } }, REDIRECT_URI),
-        Field(t("mlClientId"), null, h3(import_client3.Input, { value: mlClientId, onChange: (event) => setMlClientId(inputValue(event)) })),
-        Field(t("mlClientSecret"), t("mlSecretsNote"), h3(import_client3.Input, { type: "password", value: mlClientSecret, onChange: (event) => setMlClientSecret(inputValue(event)) })),
-        h3(
+        h4("div", { style: { fontSize: 12, color: "var(--dsw-alias-label-secondary)", marginBottom: 4 } }, t("mlRedirectLabel")),
+        h4("code", { style: { display: "block", fontSize: 12, marginBottom: 12, wordBreak: "break-all" } }, REDIRECT_URI),
+        Field(t("mlClientId"), null, h4(import_client4.Input, { value: mlClientId, onChange: (event) => setMlClientId(inputValue(event)) })),
+        Field(t("mlClientSecret"), t("mlSecretsNote"), h4(import_client4.Input, { type: "password", value: mlClientSecret, onChange: (event) => setMlClientSecret(inputValue(event)) })),
+        h4(
           "div",
           { style: { display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 14 } },
-          h3(import_client3.Button, { onClick: () => void saveMlApp() }, t("mlSaveApp")),
-          mlAuthUrl ? h3("a", { href: mlAuthUrl, target: "_blank", rel: "noreferrer", style: { fontSize: 13 } }, t("mlAuthorize")) : null
+          h4(import_client4.Button, { onClick: () => void saveMlApp() }, t("mlSaveApp")),
+          mlAuthUrl ? h4("a", { href: mlAuthUrl, target: "_blank", rel: "noreferrer", style: { fontSize: 13 } }, t("mlAuthorize")) : null
         ),
-        Field(t("mlCodeLabel"), t("mlHowCode"), h3(import_client3.Input, { value: mlCode, placeholder: t("mlCodePlaceholder"), onChange: (event) => setMlCode(inputValue(event)) })),
-        h3(import_client3.Button, { onClick: () => void exchangeMl() }, t("mlExchange")),
-        mlMsg ? h3("span", { role: "status", style: { marginLeft: 10, fontSize: 13 } }, mlMsg) : null
+        Field(t("mlCodeLabel"), t("mlHowCode"), h4(import_client4.Input, { value: mlCode, placeholder: t("mlCodePlaceholder"), onChange: (event) => setMlCode(inputValue(event)) })),
+        h4(import_client4.Button, { onClick: () => void exchangeMl() }, t("mlExchange")),
+        mlMsg ? h4("span", { role: "status", style: { marginLeft: 10, fontSize: 13 } }, mlMsg) : null
       )
     );
   }
   const children = [
-    h3("h2", { key: "title", style: { fontSize: 16, margin: "0 0 4px" } }, t("settingsTitle")),
-    h3("p", { key: "subtitle", style: { margin: "0 0 16px", color: "var(--dsw-alias-label-secondary)", fontSize: 13 } }, t("settingsSubtitle"))
+    h4("h2", { key: "title", style: { fontSize: 16, margin: "0 0 4px" } }, t("settingsTitle")),
+    h4("p", { key: "subtitle", style: { margin: "0 0 16px", color: "var(--dsw-alias-label-secondary)", fontSize: 13 } }, t("settingsSubtitle"))
   ];
   if (error) {
-    children.push(h3("p", { key: "error", role: "alert", style: { color: "var(--dsw-alias-state-error-primary)" } }, `${t("loadError")} ${error}`));
+    children.push(h4("p", { key: "error", role: "alert", style: { color: "var(--dsw-alias-state-error-primary)" } }, `${t("loadError")} ${error}`));
   }
   if (!form) {
-    children.push(h3("p", { key: "loading" }, t("loading")));
+    children.push(h4("p", { key: "loading" }, t("loading")));
   } else {
     children.push(
-      h3(
+      h4(
         "div",
         { key: "form" },
-        h3(import_client3.SegmentedTabs, {
+        h4(import_client4.SegmentedTabs, {
           items: tabItems,
           value: activeTab.value,
           onChange: setTab,
           label: t("settingsCategories")
         }),
         tab === "coleta" ? coletaPanel() : tab === "opcoes" ? opcoesPanel() : tab === "lojas" ? lojasPanel() : mercadoPanel(),
-        h3(
+        h4(
           "div",
           { key: "save-row", style: { marginTop: 16 } },
-          h3(import_client3.Button, { key: "save", onClick: () => void save() }, t("saveSettings")),
-          msg ? h3("span", { key: "msg", role: "status", style: { marginLeft: 10, fontSize: 13 } }, msg) : null
+          h4(import_client4.Button, { key: "save", onClick: () => void save() }, t("saveSettings")),
+          msg ? h4("span", { key: "msg", role: "status", style: { marginLeft: 10, fontSize: 13 } }, msg) : null
         )
       )
     );
   }
-  return h3("div", {
+  return h4("div", {
     "data-plugin-settings": true,
     style: { padding: 16, color: "var(--dsw-alias-label-primary)", maxWidth: 640 }
   }, children);
 }
 
 // src/client/entry.js
-var import_react4 = __toESM(require("react"), 1);
-var h4 = import_react4.default.createElement;
+var import_react5 = __toESM(require("react"), 1);
+var h5 = import_react5.default.createElement;
 var inject = ["slots", "locale"];
 function apply(ctx) {
   setTranslate(ctx.locale.bind(NS));
@@ -1167,7 +1282,7 @@ function apply(ctx) {
     "plugins.bundle.config",
     () => ctx.slots.register(
       { name: "plugins.bundle.config", key: PACKAGE_NAME, locale: NS },
-      (props) => h4(BundleSettings, { ...props || {}, ctx })
+      (props) => h5(BundleSettings, { ...props || {}, ctx })
     )
   );
 }

@@ -44,13 +44,18 @@ function sparklinePoints(series) {
  * @returns {object}
  */
 export function BoardCard(board, summary, actions) {
-  const { best, target, draft, msg, storesById, boardOffers = [], series = [], expanded = false } = summary;
+  const { best, target, draft, msg, storesById, boardOffers = [], series = [], expanded = false, discovered = false } = summary;
   const bestStore = best ? storesById.get(best.storeId) : undefined;
   const bestPrice = best ? best.pixCentavos ?? best.cardCentavos : null;
   const below = target !== null && bestPrice !== null && bestPrice < target;
   const children = [
     h('div', { key: 'head', style: { display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' } },
-      h('span', { style: { fontWeight: 600, fontSize: 15 } }, board.nome),
+      h('span', { style: { fontWeight: 600, fontSize: 15 } },
+        board.nome,
+        discovered
+          ? h('span', { style: { color: 'var(--dsw-alias-label-secondary)', fontWeight: 400, fontSize: 11, marginLeft: 8 } }, t('discoveredTag'))
+          : null,
+      ),
       below ? h('span', { style: { color: 'var(--dsw-alias-state-business-primary)', fontWeight: 700, fontSize: 12 } }, t('belowTarget')) : null,
     ),
     h('div', { key: 'make', style: { color: 'var(--dsw-alias-label-secondary)', fontSize: 12, marginTop: 2 } }, board.fabricante),
@@ -181,6 +186,9 @@ export function BoardCard(board, summary, actions) {
         ? h(Button, { variant: 'ghost', onClick: () => actions.onClear(board.id), disabled: actions.saving }, t('clearTarget'))
         : null,
       h(Button, { variant: 'ghost', onClick: () => actions.onRefreshBoard(board.id), disabled: actions.boardBusy }, t('refreshBoard')),
+      discovered
+        ? h(Button, { variant: 'ghost', onClick: () => actions.onRemoveBoard?.(board.id), disabled: actions.boardBusy }, t('removeBoard'))
+        : null,
     ),
   );
   if (msg?.text) {

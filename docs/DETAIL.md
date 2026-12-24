@@ -11,6 +11,12 @@ Acompanha placas-mãe LGA 1700 com 4 slots DDR4 nas principais lojas brasileiras
 
 A coleta roda somente quando você aperta atualizar. Abrir o painel mostra a última coleta salva.
 
+## Placas novas encontradas pela coleta
+
+Na coleta completa, no máximo uma vez por dia, o plugin também procura modelos LGA 1700 DDR4 fora do catálogo nas lojas ativas. Nada entra no painel sozinho: os candidatos aparecem na seção "Placas novas encontradas", com a melhor oferta vista e o nível de evidência dos 4 slots. Você toca em Adicionar ao painel para acompanhar a placa, ou em Ignorar para ela não voltar a aparecer.
+
+A evidência pode vir do anúncio, quando ele declara 4 slots, da página do produto, quando a leitura direta confirma, ou ficar como provável pelo chipset, caso em que o aviso pede para conferir antes de adicionar. Chipsets aceitos são B660, B760, H670, Z690 e Z790 com DDR4 explícito. A linha H610 fica fora porque quase todos os modelos têm 2 slots. O Mercado Livre não participa da descoberta nesta versão, mas coleta normalmente as placas já aprovadas. Um interruptor nas configurações desliga a descoberta.
+
 ## Como o preço é buscado
 
 Cada loja é lida primeiro de forma direta. Quando a leitura direta falha, por exemplo com o erro 403 das proteções de loja, a página é aberta no Chromium em modo sem tela e o preço é lido da página já renderizada. Loja que mesmo assim não entregar preço aparece como bloqueada ou sem oferta, nunca com valor inventado.

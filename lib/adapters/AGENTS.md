@@ -15,6 +15,7 @@
 | `parseKabumSearchHtml` | 118-126 | `html, board` | Ofertas da página de busca da KaBuM!. |
 | `metaTitle` | 133-138 | `html` | Título vindo das meta tags, para o fallback por JSON-LD. |
 | `parseKabumProductHtml` | 147-177 | `html, board` | Oferta da página de produto da KaBuM!. |
+| `parseKabumSearchHtmlAll` | 185-193 | `html` | Todos os produtos disponíveis da página de busca da KaBuM!, sem filtro de modelo, para a descoberta de placas novas. |
 
 ### `listing.js`
 
@@ -25,7 +26,9 @@
 | `htmlToText` | 60-66 | `html` | Remove scripts e estilos e transforma o HTML em texto corrido. |
 | `parseCardPrices` | 73-101 | `text` | Classifica os preços de um cartão em Pix e cartão. |
 | `truncateBeforeNextCard` | 108-113 | `text, from` | Corta o texto do cartão antes do título do cartão seguinte. |
-| `parseListingHtml` | 122-179 | `html, board, baseUrl` | Extrai ofertas de uma página de busca renderizada. |
+| `parseListing` | 122-182 | `html, board, baseUrl, acceptAll` | Extrai ofertas de uma página de busca renderizada. |
+| `parseListingHtml` | 191-193 | `html, board, baseUrl` | Ofertas da página de busca renderizada para uma placa do catálogo. |
+| `parseListingHtmlAll` | 202-204 | `html, baseUrl` | Todas as ofertas de placa mãe da página, sem filtro de modelo, para a descoberta de placas novas. |
 
 ### `mercadolivre.js`
 
